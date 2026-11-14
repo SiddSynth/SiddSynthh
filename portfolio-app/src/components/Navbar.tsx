@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { CHAPTERS, PROFILE } from "@/data/portfolioData";
+import SoundToggle from "@/components/SoundToggle";
 
 interface NavbarProps {
   activeChapter?: string;
@@ -91,6 +92,7 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
 
           {/* Right: Actions (Desktop & Tablet) */}
           <div className="hidden sm:flex items-center gap-3">
+            <SoundToggle />
             <Link
               href="#horizon"
               className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/30 bg-stone-950/50 backdrop-blur-md text-xs font-mono tracking-[0.16em] uppercase text-stone-200 hover:text-white hover:border-violet-400/80 hover:shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all duration-300"
@@ -106,30 +108,35 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2.5 rounded-full border border-stone-800 bg-stone-900/60 backdrop-blur-md text-stone-300 hover:text-white hover:border-violet-500/50 transition-colors"
-            aria-label="Toggle navigation menu"
-          >
-            <div className="w-5 h-4 flex flex-col justify-between">
-              <span
-                className={`h-0.5 w-full bg-current transition-transform duration-300 ${
-                  mobileMenuOpen ? "rotate-45 translate-y-1.5" : ""
-                }`}
-              />
-              <span
-                className={`h-0.5 w-full bg-current transition-opacity duration-300 ${
-                  mobileMenuOpen ? "opacity-0" : ""
-                }`}
-              />
-              <span
-                className={`h-0.5 w-full bg-current transition-transform duration-300 ${
-                  mobileMenuOpen ? "-rotate-45 -translate-y-1.5" : ""
-                }`}
-              />
+          {/* Mobile Right Action Cluster: Compact Sound Toggle + Hamburger Button */}
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <div className="sm:hidden">
+              <SoundToggle isCompact />
             </div>
-          </button>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2.5 rounded-full border border-stone-800 bg-stone-900/60 backdrop-blur-md text-stone-300 hover:text-white hover:border-violet-500/50 transition-colors"
+              aria-label="Toggle navigation menu"
+            >
+              <div className="w-5 h-4 flex flex-col justify-between">
+                <span
+                  className={`h-0.5 w-full bg-current transition-transform duration-300 ${
+                    mobileMenuOpen ? "rotate-45 translate-y-1.5" : ""
+                  }`}
+                />
+                <span
+                  className={`h-0.5 w-full bg-current transition-opacity duration-300 ${
+                    mobileMenuOpen ? "opacity-0" : ""
+                  }`}
+                />
+                <span
+                  className={`h-0.5 w-full bg-current transition-transform duration-300 ${
+                    mobileMenuOpen ? "-rotate-45 -translate-y-1.5" : ""
+                  }`}
+                />
+              </div>
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -165,6 +172,14 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
           </div>
 
           <div className="pt-6 border-t border-stone-800 flex flex-col gap-4">
+            {/* Drawer Ambient Audio Toggle */}
+            <div className="flex items-center justify-between py-2 border-b border-stone-800/60">
+              <span className="font-mono text-xs uppercase tracking-wider text-stone-400">
+                AMBIENT SOUND
+              </span>
+              <SoundToggle />
+            </div>
+
             <Link
               href="#horizon"
               onClick={() => setMobileMenuOpen(false)}
