@@ -6,17 +6,14 @@ import React, { useSyncExternalStore } from "react";
 class AudioController {
   private static instance: AudioController;
   private audio: HTMLAudioElement | null = null;
-  private isPlaying: boolean = true; // SOUND ON BY DEFAULT
+  private isPlaying: boolean = false; // DEFAULT OFF — standard, reliable, respects browser policies
   private listeners: Set<() => void> = new Set();
   private fadeInterval: NodeJS.Timeout | null = null;
   private targetVolume: number = 0.08; // Low, comfortable ambient volume
-  private unlockListenerAttached: boolean = false;
-  private boundUnlock: (() => void) | null = null;
 
   private constructor() {
     if (typeof window !== "undefined") {
       this.initAudio();
-      this.checkAndAutoStart();
     }
   }
 
@@ -34,79 +31,21 @@ class AudioController {
     this.audio.preload = "auto";
     this.audio.volume = 0;
 
-    // Listen to native events in case system or external controls pause it
+    // Listen to native events in case system, OS or headphones pause/play it
     this.audio.addEventListener("play", () => {
       this.isPlaying = true;
       this.notify();
     });
 
     this.audio.addEventListener("pause", () => {
-      // Only set isPlaying = false if it was an intentional pause, not an autoplay rejection
-      if (this.audio && this.audio.volume === 0) {
-        this.isPlaying = false;
-        this.notify();
-      }
+      this.isPlaying = false;
+      this.notify();
     });
 
     this.audio.addEventListener("ended", () => {
       this.isPlaying = false;
       this.notify();
     });
-  }
-
-  private checkAndAutoStart() {
-    // Respect explicit session mute if user manually clicked Sound OFF
-    try {
-      const saved = sessionStorage.getItem("portfolio_sound_enabled");
-      if (saved === "false") {
-        this.isPlaying = false;
-        return;
-      }
-    } catch {}
-
-    // Sound is ON by default
-    this.isPlaying = true;
-    this.attemptAutoPlay();
-  }
-
-  private attemptAutoPlay() {
-    this.initAudio();
-    if (!this.audio) return;
-
-    // First attempt direct playback
-    this.playAndFadeIn().catch(() => {
-      // Browser autoplay policy prevented immediate sound before user gesture.
-      // Attach global interaction unlock listeners on first tap/click/scroll/touch!
-      this.attachUnlockListener();
-    });
-  }
-
-  private attachUnlockListener() {
-    if (this.unlockListenerAttached || typeof window === "undefined") return;
-    this.unlockListenerAttached = true;
-
-    this.boundUnlock = () => {
-      this.detachUnlockListener();
-      // Unlock audio if user hasn't manually muted
-      if (this.isPlaying && this.audio && this.audio.paused) {
-        this.playAndFadeIn().catch(() => {});
-      }
-    };
-
-    const events = ["pointerdown", "touchstart", "click", "keydown", "wheel", "scroll"];
-    events.forEach((evt) => {
-      window.addEventListener(evt, this.boundUnlock!, { once: true, capture: true, passive: true });
-    });
-  }
-
-  private detachUnlockListener() {
-    if (!this.unlockListenerAttached || !this.boundUnlock || typeof window === "undefined") return;
-    const events = ["pointerdown", "touchstart", "click", "keydown", "wheel", "scroll"];
-    events.forEach((evt) => {
-      window.removeEventListener(evt, this.boundUnlock!, { capture: true });
-    });
-    this.unlockListenerAttached = false;
-    this.boundUnlock = null;
   }
 
   public subscribe = (listener: () => void) => {
@@ -126,14 +65,9 @@ class AudioController {
     this.initAudio();
     if (!this.audio) return;
 
-    // Check if audio is ACTUALLY playing sound right now
-    const isActivelyEmittingAudio = !this.audio.paused && this.isPlaying;
-
-    if (isActivelyEmittingAudio) {
-      // User wants to mute
+    if (this.isPlaying && !this.audio.paused) {
       this.fadeOutAndPause();
     } else {
-      // Audio was paused or blocked by autoplay -> Start playing immediately on this click!
       await this.playAndFadeIn();
     }
   }
@@ -148,10 +82,6 @@ class AudioController {
       await this.audio.play();
       this.isPlaying = true;
       this.notify();
-
-      try {
-        sessionStorage.setItem("portfolio_sound_enabled", "true");
-      } catch {}
 
       // Smooth 350ms acoustic volume ramp up to 0.08
       const steps = 14;
@@ -173,13 +103,13 @@ class AudioController {
         }
       }, stepTime);
     } catch (err) {
+      this.isPlaying = false;
       this.notify();
-      throw err;
+      console.warn("Audio playback interrupted or blocked:", err);
     }
   }
 
   private fadeOutAndPause() {
-    this.detachUnlockListener();
     if (!this.audio) {
       this.isPlaying = false;
       this.notify();
@@ -187,14 +117,11 @@ class AudioController {
     }
     if (this.fadeInterval) clearInterval(this.fadeInterval);
 
-    try {
-      sessionStorage.setItem("portfolio_sound_enabled", "false");
-    } catch {}
-
     // Smooth 250ms volume ramp down before pausing
     const steps = 10;
     const stepTime = 25; // 250ms
-    const volumeDecrement = (this.audio.volume || this.targetVolume) / steps;
+    const currentVol = this.audio.volume || this.targetVolume;
+    const volumeDecrement = currentVol / steps;
     let currentStep = 0;
 
     this.fadeInterval = setInterval(() => {
@@ -235,8 +162,8 @@ export default function SoundToggle({ isCompact = false, className = "" }: Sound
 
   const isPlaying = useSyncExternalStore(
     controller ? controller.subscribe : emptySubscribe,
-    controller ? controller.getSnapshot : () => true, // default ON
-    () => true // SSR default ON
+    controller ? controller.getSnapshot : () => false, // default OFF
+    () => false // SSR default OFF
   );
 
   const handleToggle = () => {
@@ -246,17 +173,48 @@ export default function SoundToggle({ isCompact = false, className = "" }: Sound
   };
 
   if (!isClient) {
-    // Elegant SSR placeholder defaulting to SOUND ON
+    // Elegant SSR placeholder defaulting to SOUND OFF
+    if (isCompact) {
+      return (
+        <div
+          className={`p-2 rounded-full border border-stone-800 bg-stone-900/60 text-stone-400 opacity-90 ${className}`}
+          aria-hidden="true"
+        >
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </div>
+      );
+    }
     return (
       <div
-        className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-violet-500/50 bg-violet-950/40 text-violet-200 font-mono text-[11px] uppercase tracking-wider opacity-90 ${className}`}
+        className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-stone-800/90 bg-stone-950/50 text-stone-400 font-mono text-[11px] uppercase tracking-wider opacity-90 ${className}`}
+        aria-hidden="true"
       >
-        <div className="flex items-center gap-[2.5px] h-3.5" aria-hidden="true">
-          <span className="w-[2px] h-2 rounded-full bg-violet-400" />
-          <span className="w-[2px] h-3 rounded-full bg-violet-400" />
-          <span className="w-[2px] h-1.5 rounded-full bg-violet-400" />
-        </div>
-        {!isCompact && <span className="text-violet-300">SOUND ON</span>}
+        <svg
+          className="w-3.5 h-3.5 text-stone-500"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <span className="text-stone-400">SOUND OFF</span>
       </div>
     );
   }
