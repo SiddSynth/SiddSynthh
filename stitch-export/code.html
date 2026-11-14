@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kaelen Roy — Software Developer, AI Tinkerer &amp; Creative Builder</title>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    .noise-bg {
+      background-image: radial-gradient(rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .noise-dark {
+      background-image: radial-gradient(rgba(167, 139, 250, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .badge-outline {
+      border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+  </style>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              purple: '#7c3aed',
+              'purple-light': '#a78bfa',
+              'purple-glow': '#c4b5fd',
+              'purple-dark': '#5b21b6',
+              surface: '#faf9fc',
+              dark: '#0c0d12',
+              darker: '#07080b',
+              cardDark: '#12141c',
+              borderDark: 'rgba(255, 255, 255, 0.09)',
+              borderLight: 'rgba(15, 23, 42, 0.08)',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Syne"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#faf9fc] text-[#0f1117] font-sans antialiased selection:bg-[#7c3aed] selection:text-white noise-bg">
+<!-- Floating Workbench / Nav -->
+<header class="fixed top-5 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+<nav class="pointer-events-auto flex items-center justify-between gap-5 px-5 py-2.5 rounded-full bg-white/85 backdrop-blur-md border border-black/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.06)] max-w-5xl w-full transition-all">
+<div class="flex items-center gap-3">
+<a class="flex items-center gap-2.5 group" href="#hero">
+<div class="h-8 flex items-center">
+<img alt="Kaelen Roy Logo" class="h-8 w-auto object-contain transition-transform group-hover:scale-105" src="https://lh3.googleusercontent.com/aida/AEtjO1Vu64Dj2ba36y5ThKWBVFObYR-aVAya_Hl9ynMvSSAsTbvBLvUOMSRBlEcWxPboD4rD_Jw0r0Vkw-8z6eLzh0cr2CCoB2qvJN9VRiIpur3YOxsrakhygkXhF7C1iBD6xBhwd2cjldkCrOrJEyzk8-5LiffYTJAOyDY2_FmyFWYCKVLW3nu4j_ELA1YDX_nKjQ8uAeb3iHjJZyl9lwLDvOEfjPIueff7zpqWSEExGbOdYDh6K_AEZkGjTw"/>
+</div>
+</a>
+</div>
+<div class="hidden md:flex items-center gap-7 text-xs font-semibold text-neutral-600 tracking-wider">
+<a class="hover:text-[#7c3aed] transition-colors flex items-center gap-1.5" href="#playground">
+<span>01.</span> Playground
+        </a>
+<a class="hover:text-[#7c3aed] transition-colors flex items-center gap-1.5" href="#work">
+<span>02.</span> Projects
+        </a>
+<a class="hover:text-[#7c3aed] transition-colors flex items-center gap-1.5" href="#how-i-build">
+<span>03.</span> Blueprint
+        </a>
+<a class="hover:text-[#7c3aed] transition-colors flex items-center gap-1.5" href="#about">
+<span>04.</span> Story
+        </a>
+<a class="hover:text-[#7c3aed] transition-colors flex items-center gap-1.5" href="#contact">
+<span>05.</span> Say Hi
+        </a>
+</div>
+<div class="flex items-center gap-2.5">
+<div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-700">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+<span>Open for projects</span>
+</div>
+<a class="px-4 py-1.5 rounded-full bg-[#0c0d12] hover:bg-[#7c3aed] text-white text-xs font-bold tracking-wide transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0" href="#contact">
+          Let's Jam ⚡
+        </a>
+</div>
+</nav>
+</header>
+<!-- 1. Hero: The Creator's Digital Playground & 3D Interactive Composition -->
+<section class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden border-b border-black/[0.06]" id="hero">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+<!-- Left: Candid, Energetic Persona & Big Bold Headline -->
+<div class="lg:col-span-6 flex flex-col justify-center">
+<!-- Tactile Status Pill -->
+<div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-purple-200/80 shadow-xs mb-6 w-fit hover:border-[#7c3aed] transition-colors cursor-default">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7c3aed] opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-[#7c3aed]"></span>
+</span>
+<span class="font-mono text-[11px] font-semibold tracking-wider text-purple-900">
+              BUILDING IN SF • OBSESSED WITH WEBSOCKETS &amp; AGENTS
+            </span>
+</div>
+<!-- Bold, Expressive Personality Headline -->
+<h1 class="font-display text-4xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight text-[#0c0d12] leading-[1.03] mb-6">
+            I turn reckless curiosity into <span class="relative inline-block text-[#7c3aed] underline decoration-[#c4b5fd]/60 decoration-wavy decoration-2">clean code</span> that runs.
+          </h1>
+<p class="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl mb-8 font-normal">
+            Hi, I'm <strong class="text-[#0c0d12] font-semibold">Kaelen Roy</strong>. I build high-concurrency systems, AI apps that actually think before answering, and crisp digital products from zero to production. No fluff, no corporate theater.
+          </p>
+<!-- Interactive Action Triggers -->
+<div class="flex flex-wrap items-center gap-4 mb-10">
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0c0d12] hover:bg-[#7c3aed] text-white font-bold text-sm transition-all shadow-md hover:-translate-y-0.5 group" href="#work">
+<span>Inspect My Creations</span>
+<span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_right_alt</span>
+</a>
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-300/90 text-neutral-800 font-semibold text-sm transition-all shadow-2xs hover:border-[#7c3aed]/50" href="#contact">
+<span class="material-symbols-outlined text-base text-[#7c3aed]">electric_bolt</span>
+<span>Let's Build Something</span>
+</a>
+</div>
+<!-- Developer's Personal Footnotes / Stats -->
+<div class="grid grid-cols-3 gap-6 pt-8 border-t border-black/[0.08]">
+<div class="group">
+<div class="font-display font-black text-2xl text-[#0c0d12] group-hover:text-[#7c3aed] transition-colors">01. Zero BS</div>
+<div class="text-xs text-neutral-500 font-medium mt-0.5">Direct with the builder</div>
+</div>
+<div class="group">
+<div class="font-display font-black text-2xl text-[#0c0d12] group-hover:text-[#7c3aed] transition-colors">&lt; 80ms</div>
+<div class="text-xs text-neutral-500 font-medium mt-0.5">Latency-first obsession</div>
+</div>
+<div class="group">
+<div class="font-display font-black text-2xl text-[#0c0d12] group-hover:text-[#7c3aed] transition-colors">SF &amp; World</div>
+<div class="text-xs text-neutral-500 font-medium mt-0.5">PST • Remote everywhere</div>
+</div>
+</div>
+</div>
+<!-- Right: The Interactive 3D Hero Composition -->
+<div class="lg:col-span-6 relative">
+<!-- Outer 3D Obsidian Canvas Frame with glowing rim -->
+<div class="border border-white/10 rounded-3xl bg-[#0d0f18]/90 overflow-hidden relative shadow-2xl group">
+<!-- Subtle background gradient glow in soft purple/violet -->
+<div class="absolute -top-16 -right-16 w-80 h-80 bg-[#7c3aed]/25 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-16 -left-16 w-72 h-72 bg-[#5b21b6]/30 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Interactive cues header bar -->
+<div class="relative z-20 flex items-center justify-between px-5 py-3.5 bg-[#08090d]/80 backdrop-blur-md border-b border-white/[0.08]">
+<div class="flex items-center gap-2.5">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+</div>
+<span class="font-mono text-[11px] text-white/50 tracking-tight ml-2">interactive-system.three</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7c3aed]/15 border border-[#7c3aed]/35 text-[#a78bfa] font-mono text-[10px]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#a78bfa] animate-pulse"></span>
+<span>Drag or hover to inspect layers</span>
+</div>
+</div>
+<!-- Interactive Three.js Scene Component -->
+<!-- STITCH_THREEJS_START:ANIMATION_11 class="w-full h-[540px] lg:h-[620px] bg-transparent relative z-10" -->
+<div class="w-full h-[540px] lg:h-[620px] bg-transparent relative z-10" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_11" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_11');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  // Interactive 3D Hero Composition: "Ideas Transforming into Software"
+// Tier 4 Three.js scene featuring layered architectural sculptural slabs, floating code brackets, and glowing data nodes.
+// Responsive to mouse movement (pointer tilt/parallax), continuous idle floating, and respects reduced motion.
+
+const container = document.getElementById('threejs-hero-container') || document.querySelector('.threejs-canvas-wrapper') || document.body;
+const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+// Scene setup
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+camera.position.set(0, 0, 11);
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(width, height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+scene.add(ambientLight);
+
+const mainSpot = new THREE.DirectionalLight(0xa78bfa, 2.8); // Sophisticated violet
+mainSpot.position.set(8, 12, 10);
+mainSpot.castShadow = true;
+scene.add(mainSpot);
+
+const fillLight = new THREE.DirectionalLight(0x7c3aed, 1.8); // Royal purple rim
+fillLight.position.set(-10, -5, 6);
+scene.add(fillLight);
+
+const warmRim = new THREE.PointLight(0xffffff, 2.0, 25);
+warmRim.position.set(2, 6, 4);
+scene.add(warmRim);
+
+// Main Master Group
+const mainGroup = new THREE.Group();
+scene.add(mainGroup);
+
+// Materials inspired by SynthCoder / obsidian violet editorial
+const matteDarkMaterial = new THREE.MeshPhongMaterial({
+  color: 0x181a24,
+  specular: 0x3b3d52,
+  shininess: 40,
+  flatShading: false
+});
+
+const deepVioletMaterial = new THREE.MeshPhongMaterial({
+  color: 0x5b21b6,
+  emissive: 0x2e1065,
+  specular: 0xc4b5fd,
+  shininess: 70
+});
+
+const glowingPurpleMaterial = new THREE.MeshPhongMaterial({
+  color: 0x7c3aed,
+  emissive: 0x4c1d95,
+  specular: 0xffffff,
+  shininess: 90
+});
+
+const crispWhiteMaterial = new THREE.MeshPhongMaterial({
+  color: 0xf8fafc,
+  specular: 0xffffff,
+  shininess: 60
+});
+
+const wireframeMaterial = new THREE.LineBasicMaterial({
+  color: 0xa78bfa,
+  transparent: true,
+  opacity: 0.35
+});
+
+// Constructing the Sculptural 3D Geometry:
+// Layered architectural stepped software slabs (representing APIs, Systems, and AI layers)
+const layersCount = 4;
+const layerSlabs = [];
+const slabWidth = 4.2;
+const slabDepth = 4.2;
+const slabHeight = 0.55;
+
+for (let i = 0; i < layersCount; i++) {
+  const slabGeo = new THREE.BoxGeometry(slabWidth - i * 0.25, slabHeight, slabDepth - i * 0.25);
+  const slabMat = i === 1 ? deepVioletMaterial : (i === 3 ? glowingPurpleMaterial : matteDarkMaterial);
+  const slab = new THREE.Mesh(slabGeo, slabMat);
+  
+  // Staggered architectural rotation and vertical stack
+  slab.position.y = (i - 1.5) * 0.95;
+  slab.rotation.y = (i * 0.22) - 0.35;
+  slab.rotation.x = 0.12;
+  slab.castShadow = true;
+  slab.receiveShadow = true;
+
+  // Add wireframe edge contour to each slab for blueprint/software technical feel
+  const edges = new THREE.EdgesGeometry(slabGeo);
+  const line = new THREE.LineSegments(edges, wireframeMaterial);
+  slab.add(line);
+
+  mainGroup.add(slab);
+  layerSlabs.push(slab);
+}
+
+// Dimensional glyphs & floating code / data prisms orbiting the stack
+const floatingElements = [];
+const prismGeo = new THREE.BoxGeometry(0.35, 0.35, 0.35);
+const pillGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.9, 16);
+
+// Orbiting satellites (floating component blocks)
+for (let j = 0; j < 7; j++) {
+  const isPill = j % 2 === 0;
+  const geom = isPill ? pillGeo : prismGeo;
+  const mat = j % 3 === 0 ? crispWhiteMaterial : (j % 2 === 0 ? glowingPurpleMaterial : deepVioletMaterial);
+  const mesh = new THREE.Mesh(geom, mat);
+  
+  const angle = (j / 7) * Math.PI * 2;
+  const radius = 3.6 + (j % 3) * 0.5;
+  mesh.position.set(
+    Math.cos(angle) * radius,
+    (Math.sin(j * 1.5) * 1.8),
+    Math.sin(angle) * radius * 0.7
+  );
+  mesh.rotation.set(j * 0.4, j * 0.6, j * 0.2);
+  
+  mainGroup.add(mesh);
+  floatingElements.push({
+    mesh: mesh,
+    baseY: mesh.position.y,
+    baseX: mesh.position.x,
+    baseZ: mesh.position.z,
+    speed: 0.8 + (j * 0.2),
+    rotSpeedX: (Math.random() - 0.5) * 0.02,
+    rotSpeedY: (Math.random() - 0.5) * 0.03
+  });
+}
+
+// 3D Bracket / Glyph element in the foreground
+const bracketShape = new THREE.Shape();
+bracketShape.moveTo(0, 0);
+bracketShape.lineTo(0.35, 0);
+bracketShape.lineTo(0.35, 1.2);
+bracketShape.lineTo(0.8, 1.2);
+bracketShape.lineTo(0.8, 1.55);
+bracketShape.lineTo(0, 1.55);
+bracketShape.closePath();
+
+const extrudeSettings = { depth: 0.25, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 };
+const bracketGeo = new THREE.ExtrudeGeometry(bracketShape, extrudeSettings);
+const bracketMesh1 = new THREE.Mesh(bracketGeo, crispWhiteMaterial);
+bracketMesh1.position.set(-2.8, 1.1, 1.5);
+bracketMesh1.rotation.set(0.2, 0.5, -0.2);
+mainGroup.add(bracketMesh1);
+
+const bracketMesh2 = new THREE.Mesh(bracketGeo, glowingPurpleMaterial);
+bracketMesh2.position.set(2.4, -1.8, 1.8);
+bracketMesh2.rotation.set(-0.3, -0.6, 3.14);
+mainGroup.add(bracketMesh2);
+
+// Position main group slightly to the right for balanced split layout with hero headline
+mainGroup.position.set(0.6, -0.2, 0);
+mainGroup.rotation.x = 0.28;
+mainGroup.rotation.y = -0.45;
+
+// Mouse tracking & smooth parallax
+let mouseX = 0;
+let mouseY = 0;
+let targetX = 0;
+let targetY = 0;
+
+const onMouseMove = (e) => {
+  const rect = container.getBoundingClientRect();
+  const clientX = e.clientX - rect.left;
+  const clientY = e.clientY - rect.top;
+  mouseX = ((clientX / rect.width) * 2 - 1) * 0.5;
+  mouseY = -((clientY / rect.height) * 2 - 1) * 0.5;
+};
+window.addEventListener('mousemove', onMouseMove, { passive: true });
+
+// Check prefers-reduced-motion
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Animation loop
+let clock = new THREE.Clock();
+
+const animate = () => {
+  requestAnimationFrame(animate);
+
+  if (!prefersReducedMotion) {
+    const elapsed = clock.getElapsedTime();
+
+    // Smooth target interpolation
+    targetX += (mouseX - targetX) * 0.05;
+    targetY += (mouseY - targetY) * 0.05;
+
+    // Subtle gentle float and idle rotation
+    mainGroup.rotation.y = -0.45 + targetX * 0.8 + Math.sin(elapsed * 0.6) * 0.08;
+    mainGroup.rotation.x = 0.28 - targetY * 0.8 + Math.cos(elapsed * 0.5) * 0.05;
+    mainGroup.position.y = -0.2 + Math.sin(elapsed * 0.9) * 0.15;
+
+    // Layer slabs gentle dynamic breathing
+    layerSlabs.forEach((slab, idx) => {
+      slab.rotation.y = ((idx * 0.22) - 0.35) + Math.sin(elapsed * 0.8 + idx) * 0.04;
+    });
+
+    // Orbiting particles
+    floatingElements.forEach((item, idx) => {
+      item.mesh.position.y = item.baseY + Math.sin(elapsed * item.speed + idx) * 0.25;
+      item.mesh.rotation.x += item.rotSpeedX;
+      item.mesh.rotation.y += item.rotSpeedY;
+    });
+
+    bracketMesh1.rotation.y += 0.005;
+    bracketMesh2.rotation.y -= 0.006;
+  }
+
+  renderer.render(scene, camera);
+};
+
+animate();
+
+// Resize handling
+const onWindowResize = () => {
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+};
+window.addEventListener('resize', onWindowResize);
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_11 -->
+<!-- Interactive footer HUD / telemetry badge -->
+<div class="relative z-20 px-5 py-3 bg-[#08090d]/90 border-t border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-white/50">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+<span>WebGL 2.0 • Real-time Shaders Active</span>
+</div>
+<div class="flex items-center gap-3 text-white/40">
+<span class="hidden sm:inline">Layers: API · State · Model · Wire</span>
+<span class="text-[#a78bfa] font-semibold">60 FPS</span>
+</div>
+</div>
+</div>
+<!-- Playful Floating Sticky Note Badge -->
+<div class="absolute -bottom-5 -right-4 sm:right-2 bg-white text-[#0c0d12] px-4 py-2 rounded-xl shadow-xl border border-black/10 transform rotate-3 hidden sm:flex items-center gap-2 z-30">
+<span class="text-base">🚀</span>
+<span class="font-display font-bold text-xs tracking-tight">"Ship early, obsess constantly."</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. What I Explore & Build: Asymmetrical Editorial Magazine Layout -->
+<section class="py-24 md:py-32 bg-white border-b border-black/[0.06]" id="playground">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+<div>
+<div class="flex items-center gap-2 text-xs font-mono font-bold tracking-widest uppercase text-[#7c3aed] mb-2">
+<span>// 01. CAPABILITIES &amp; EXPERIMENTS</span>
+</div>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c0d12] tracking-tight">
+            What I Love Building
+          </h2>
+</div>
+<p class="text-neutral-500 text-sm max-w-md font-normal leading-relaxed">
+          Not a menu of corporate services. These are the technical arenas where I spend my late nights and build high-leverage products.
+        </p>
+</div>
+<!-- Asymmetric Editorial Grid (Not uniform boxes) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Block 1: Massive Feature Banner - AI & Machine Intelligence (8 cols) -->
+<div class="md:col-span-8 rounded-3xl bg-[#0c0d12] text-white p-8 lg:p-10 border border-black/10 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-80 h-80 bg-[#7c3aed]/20 rounded-full blur-3xl pointer-events-none group-hover:bg-[#7c3aed]/30 transition-all duration-500"></div>
+<div class="relative z-10 flex flex-col justify-between h-full">
+<div>
+<div class="flex items-center justify-between mb-8">
+<span class="px-3 py-1 rounded-full bg-white/10 font-mono text-xs font-semibold text-[#a78bfa] border border-white/10">
+                  01 // APPLIED AI &amp; REASONING
+                </span>
+<span class="material-symbols-outlined text-white/50 group-hover:text-[#a78bfa] transition-colors">psychology</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-4 text-white">
+                Pragmatic AI Systems That Actually Ship
+              </h3>
+<p class="text-white/70 text-sm sm:text-base leading-relaxed max-w-xl mb-8">
+                I skip the AI hype circus. Instead, I build grounded semantic search, multi-agent reasoning pipelines, deterministic function-calling tools, and RAG architectures that don't invent nonsense.
+              </p>
+</div>
+<!-- Visual Node Interconnection Mini-Display -->
+<div class="rounded-2xl bg-[#13151f] p-4 sm:p-5 border border-white/10">
+<div class="flex items-center justify-between text-xs font-mono text-white/60 mb-3 pb-2 border-b border-white/5">
+<span>SEMANTIC WORKFLOW RUNNER</span>
+<span class="text-emerald-400 font-semibold">● 100% Deterministic Schema</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-xs">
+<div class="p-3 rounded-xl bg-black/40 border border-white/5">
+<div class="text-[10px] text-white/40">STEP 1</div>
+<div class="text-[#a78bfa] font-bold mt-1">Chunk &amp; Vectorize</div>
+<div class="text-white/50 text-[10px] mt-0.5">HNSW index @ Qdrant</div>
+</div>
+<div class="p-3 rounded-xl bg-black/40 border border-white/5">
+<div class="text-[10px] text-white/40">STEP 2</div>
+<div class="text-white font-bold mt-1">Cross-Encoder Filter</div>
+<div class="text-white/50 text-[10px] mt-0.5">Drop false positives</div>
+</div>
+<div class="p-3 rounded-xl bg-[#7c3aed]/20 border border-[#7c3aed]/40 text-[#a78bfa]">
+<div class="text-[10px] text-[#a78bfa]/70">STEP 3</div>
+<div class="font-bold mt-1">Typed JSON Stream</div>
+<div class="text-white/70 text-[10px] mt-0.5">Pydantic / Zod validated</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Block 2: Full-Stack & Modern Web Architecture (4 cols) -->
+<div class="md:col-span-4 rounded-3xl bg-[#faf9fc] border border-black/[0.08] p-8 flex flex-col justify-between hover:border-[#7c3aed]/50 transition-all group">
+<div>
+<div class="flex items-center justify-between mb-8">
+<span class="px-3 py-1 rounded-full bg-[#7c3aed]/10 font-mono text-xs font-bold text-[#7c3aed]">
+                02 // PRODUCT CORE
+              </span>
+<span class="material-symbols-outlined text-neutral-400 group-hover:text-[#7c3aed] transition-colors">code_blocks</span>
+</div>
+<h3 class="font-display text-2xl font-extrabold text-[#0c0d12] mb-3">Full-Stack SaaS &amp; MVPs</h3>
+<p class="text-neutral-600 text-sm leading-relaxed mb-6">
+              From clean canvas to living subscriber revenue. Lightning-fast Next.js interfaces, real-time WebSocket state, and reliable database layers.
+            </p>
+</div>
+<div class="p-4 rounded-2xl bg-white border border-black/[0.06] font-mono text-xs space-y-2">
+<div class="text-[11px] text-neutral-400 font-medium">MY EVERYDAY BELT:</div>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-1 rounded-md bg-neutral-100 text-neutral-800 text-[11px]">React</span>
+<span class="px-2 py-1 rounded-md bg-neutral-100 text-neutral-800 text-[11px]">Next.js</span>
+<span class="px-2 py-1 rounded-md bg-neutral-100 text-neutral-800 text-[11px]">TypeScript</span>
+<span class="px-2 py-1 rounded-md bg-[#7c3aed]/10 text-[#7c3aed] font-semibold text-[11px]">Tailwind</span>
+<span class="px-2 py-1 rounded-md bg-neutral-100 text-neutral-800 text-[11px]">PostgreSQL</span>
+</div>
+</div>
+</div>
+<!-- Block 3: Low-Latency Backends & Distributed Plumbing (5 cols) -->
+<div class="md:col-span-5 rounded-3xl bg-[#faf9fc] border border-black/[0.08] p-8 flex flex-col justify-between hover:border-[#7c3aed]/50 transition-all group">
+<div>
+<div class="flex items-center justify-between mb-8">
+<span class="px-3 py-1 rounded-full bg-[#7c3aed]/10 font-mono text-xs font-bold text-[#7c3aed]">
+                03 // SYSTEMS
+              </span>
+<span class="material-symbols-outlined text-neutral-400 group-hover:text-[#7c3aed] transition-colors">terminal</span>
+</div>
+<h3 class="font-display text-2xl font-extrabold text-[#0c0d12] mb-3">Custom Backends &amp; APIs</h3>
+<p class="text-neutral-600 text-sm leading-relaxed mb-6">
+              Low-overhead Go &amp; Node microservices, normalized relational data models, event queuing, and bulletproof micro-architectures that don't fall over when traffic spikes.
+            </p>
+</div>
+<div class="p-4 rounded-2xl bg-white border border-black/[0.06]">
+<div class="flex items-center justify-between font-mono text-[11px] text-neutral-500 mb-2">
+<span>BENCHMARK STATS</span>
+<span class="text-[#7c3aed] font-bold">p99 = 12ms</span>
+</div>
+<div class="h-2 w-full bg-neutral-100 rounded-full overflow-hidden">
+<div class="h-full bg-[#7c3aed] rounded-full" style="width: 94%"></div>
+</div>
+</div>
+</div>
+<!-- Block 4: Data Engineering, Automation & Workflow Engines (7 cols) -->
+<div class="md:col-span-7 rounded-3xl bg-neutral-900 text-white p-8 border border-white/10 flex flex-col justify-between group relative overflow-hidden">
+<div class="relative z-10">
+<div class="flex items-center justify-between mb-8">
+<span class="px-3 py-1 rounded-full bg-white/10 font-mono text-xs font-semibold text-[#a78bfa] border border-white/10">
+                04 // AUTOMATION &amp; DATA
+              </span>
+<span class="material-symbols-outlined text-white/50 group-hover:text-[#a78bfa] transition-colors">hub</span>
+</div>
+<h3 class="font-display text-2xl font-extrabold mb-3 text-white">Business Automation &amp; Data Telemetry</h3>
+<p class="text-white/70 text-sm leading-relaxed mb-6">
+              Replacing manual human grunt work with resilient pipelines. Automated webhooks, asynchronous ETL jobs, time-series analysis, and executive alerts delivered right to Slack or Telegram.
+            </p>
+</div>
+<div class="relative z-10 p-4 rounded-2xl bg-black/50 border border-white/10 font-mono text-xs flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+<span class="text-white/80">Cron Orchestration &amp; Webhooks</span>
+</div>
+<span class="text-[#a78bfa] text-[11px]">2,400+ ops/min automated</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Selected Work: Each Project Framed with Distinctive Personality -->
+<section class="py-28 md:py-36 bg-[#0c0d12] text-white border-y border-white/[0.08] noise-dark" id="work">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<!-- Section Title -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-6">
+<div>
+<div class="font-mono text-xs uppercase tracking-widest text-[#a78bfa] font-bold mb-2">
+            // 02. PROVEN BUILDS
+          </div>
+<h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white">
+            Projects I'm Proud Of
+          </h2>
+</div>
+<p class="text-white/60 text-sm max-w-md">
+          Not classroom tutorials. These are production platforms engineered with deep care, hardened APIs, and real user impact.
+        </p>
+</div>
+<div class="space-y-24">
+<!-- Project 1: EV Charger Operations Platform (Hardware/Telemetry Focus) -->
+<div class="rounded-3xl bg-[#12141c] border border-white/[0.09] p-8 lg:p-12 hover:border-[#7c3aed]/60 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-5 flex flex-col justify-between h-full">
+<div>
+<div class="flex items-center gap-2 font-mono text-xs text-[#a78bfa] mb-3">
+<span class="px-2.5 py-0.5 rounded bg-[#7c3aed]/20 border border-[#7c3aed]/40">HARDWARE &amp; IOT</span>
+<span>•</span>
+<span class="text-white/60">PRODUCTION ASSET</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-4">
+                  EV Charger Operations Platform
+                </h3>
+<p class="text-white/70 text-sm leading-relaxed mb-6">
+                  A high-throughput command station for EV fleet chargers, real-time grid telemetry, automated fault triage, and dispatch orchestration.
+                </p>
+<!-- Human Story: Problem & Solution -->
+<div class="space-y-3 mb-8">
+<div class="p-4 rounded-xl bg-black/50 border border-white/5 text-xs">
+<span class="font-mono text-[10px] text-amber-300 uppercase font-semibold block mb-1">The Friction:</span>
+<p class="text-white/70 leading-relaxed">
+                      Operators couldn't detect transient phase dips and cable thermal overheating until physical drivers were stranded at locked stalls.
+                    </p>
+</div>
+<div class="p-4 rounded-xl bg-[#7c3aed]/10 border border-[#7c3aed]/30 text-xs">
+<span class="font-mono text-[10px] text-[#a78bfa] uppercase font-semibold block mb-1">What I Built:</span>
+<p class="text-white/90 leading-relaxed">
+                      Engineered a sub-second WebSocket bus that ingests OCPP 2.0.1 telemetry packets, streams data to TimescaleDB, and triggers automatic load re-balancing.
+                    </p>
+</div>
+</div>
+</div>
+<div>
+<div class="flex flex-wrap gap-2 mb-6 font-mono text-[11px]">
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">React</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">Node.js</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">TimescaleDB</span>
+<span class="px-2.5 py-1 rounded bg-[#7c3aed]/20 text-[#a78bfa] border border-[#7c3aed]/40">AWS IoT</span>
+</div>
+<div class="flex items-center gap-5 text-xs font-bold">
+<a class="inline-flex items-center gap-1.5 text-white hover:text-[#a78bfa] transition-colors" href="#contact">
+<span>Inspect Platform</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</a>
+<a class="inline-flex items-center gap-1.5 text-white/50 hover:text-white transition-colors" href="#contact">
+<span>Architecture Notes</span>
+<span class="material-symbols-outlined text-sm">description</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Dynamic Telemetry Screen Frame -->
+<div class="lg:col-span-7">
+<div class="rounded-2xl bg-[#090a0f] p-5 border border-white/10 shadow-2xl relative">
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10 font-mono text-xs">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+<span class="text-white font-medium">Grid Station Hub #14 (Bay Area)</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-white/10 text-white/70 text-[10px]">OCPP 2.0.1 Stream</span>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div class="p-4 rounded-xl bg-[#12141c] border border-white/5">
+<div class="text-[10px] text-white/40 font-mono uppercase">Instant Power Draw</div>
+<div class="font-display text-3xl font-black text-white mt-1">142.8 <span class="text-xs text-[#a78bfa] font-mono font-normal">kW</span></div>
+</div>
+<div class="p-4 rounded-xl bg-[#12141c] border border-white/5">
+<div class="text-[10px] text-white/40 font-mono uppercase">Load Factor</div>
+<div class="font-display text-3xl font-black text-white mt-1">94.2% <span class="text-xs text-emerald-400 font-mono font-normal">Optimal</span></div>
+</div>
+</div>
+<!-- Live Stream Feed -->
+<div class="p-4 rounded-xl bg-[#12141c] border border-white/5 font-mono text-xs space-y-2">
+<div class="text-white/40 text-[10px] pb-1 border-b border-white/5">ACTIVE TELEMETRY BUS (0.2s tick)</div>
+<div class="flex justify-between text-white/80">
+<span class="truncate">Connector #02: DC Fast CCS-2 active charge</span>
+<span class="text-emerald-400">OK</span>
+</div>
+<div class="flex justify-between text-white/60">
+<span class="truncate">Thermocouple pin: 38.2°C (nominal envelope)</span>
+<span class="text-[#a78bfa]">38.2°C</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Project 2: GovOne (Vernacular Search AI Concept) -->
+<div class="rounded-3xl bg-[#12141c] border border-white/[0.09] p-8 lg:p-12 hover:border-[#7c3aed]/60 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-5 flex flex-col justify-between h-full">
+<div>
+<div class="flex items-center gap-2 font-mono text-xs text-[#a78bfa] mb-3">
+<span class="px-2.5 py-0.5 rounded bg-[#7c3aed]/20 border border-[#7c3aed]/40">CIVIC AI &amp; NLP</span>
+<span>•</span>
+<span class="text-white/60">WORKING PROTOTYPE</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-4">
+                  GovOne — Vernacular Civic AI
+                </h3>
+<p class="text-white/70 text-sm leading-relaxed mb-6">
+                  A unified search-first gateway that allows citizens to discover government welfare schemes using conversational English, Hindi, and Hinglish.
+                </p>
+<!-- Human Story: Problem & Solution -->
+<div class="space-y-3 mb-8">
+<div class="p-4 rounded-xl bg-black/50 border border-white/5 text-xs">
+<span class="font-mono text-[10px] text-amber-300 uppercase font-semibold block mb-1">The Friction:</span>
+<p class="text-white/70 leading-relaxed">
+                      Millions miss out on verified central subsidies simply because criteria are buried inside dense, bureaucratic legal PDFs across 80+ isolated department websites.
+                    </p>
+</div>
+<div class="p-4 rounded-xl bg-[#7c3aed]/10 border border-[#7c3aed]/30 text-xs">
+<span class="font-mono text-[10px] text-[#a78bfa] uppercase font-semibold block mb-1">What I Built:</span>
+<p class="text-white/90 leading-relaxed">
+                      Built a semantic search indexing pipeline using Qdrant vector spaces and cross-lingual embeddings so anyone can ask questions in informal colloquial speech and get instant matches.
+                    </p>
+</div>
+</div>
+</div>
+<div>
+<div class="flex flex-wrap gap-2 mb-6 font-mono text-[11px]">
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">Next.js 14</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">FastAPI</span>
+<span class="px-2.5 py-1 rounded bg-[#7c3aed]/20 text-[#a78bfa] border border-[#7c3aed]/40">Qdrant Vector DB</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">Multilingual SBERT</span>
+</div>
+<div class="flex items-center gap-5 text-xs font-bold">
+<a class="inline-flex items-center gap-1.5 text-white hover:text-[#a78bfa] transition-colors" href="#contact">
+<span>Try Prototype</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</a>
+<a class="inline-flex items-center gap-1.5 text-white/50 hover:text-white transition-colors" href="#contact">
+<span>Design Rationale</span>
+<span class="material-symbols-outlined text-sm">article</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Vernacular Interface Preview -->
+<div class="lg:col-span-7">
+<div class="rounded-2xl bg-[#090a0f] p-5 border border-white/10 shadow-2xl space-y-4">
+<!-- Search bar with Hindi prompt -->
+<div class="p-3.5 rounded-xl bg-[#12141c] border border-white/10 flex items-center justify-between">
+<div class="flex items-center gap-3 text-xs">
+<span class="material-symbols-outlined text-[#a78bfa] text-lg">mic</span>
+<span class="text-white font-sans italic">"Meri rooftop solar panel subsidy ke liye kaunse schemes eligible hain?"</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-[#7c3aed] text-white text-[10px] font-mono font-bold">MATCH FOUND</span>
+</div>
+<!-- Result Card -->
+<div class="p-4 rounded-xl bg-[#12141c] border border-white/5 space-y-2">
+<div class="flex items-start justify-between">
+<div>
+<div class="text-white font-display font-bold text-sm">PM Surya Ghar: Muft Bijli Yojana</div>
+<div class="text-xs text-white/60 mt-0.5">Direct financial subsidy up to ₹78,000 for residential 3kW installations.</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">98.4% Fit</span>
+</div>
+<div class="pt-2 border-t border-white/5 flex items-center gap-4 text-[11px] font-mono text-white/40">
+<span>✓ Auto Aadhaar eKYC</span>
+<span>✓ Direct DBT Bank Transfer</span>
+</div>
+</div>
+<!-- Secondary Result -->
+<div class="p-3.5 rounded-xl bg-[#12141c] border border-white/5 flex items-center justify-between text-xs">
+<div>
+<div class="text-white/90 font-medium">KUSUM Component-C Solar Ag Feeder</div>
+<div class="text-white/40 text-[11px]">Up to 60% subsidy for agricultural pumps</div>
+</div>
+<span class="text-white/40 font-mono text-[11px]">87.1% Fit</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Project 3: QueryMate AI (Dark Glass BI Showcase) -->
+<div class="rounded-3xl bg-[#12141c] border border-white/[0.09] p-8 lg:p-12 hover:border-[#7c3aed]/60 transition-all duration-300">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-5 flex flex-col justify-between h-full">
+<div>
+<div class="flex items-center gap-2 font-mono text-xs text-[#a78bfa] mb-3">
+<span class="px-2.5 py-0.5 rounded bg-[#7c3aed]/20 border border-[#7c3aed]/40">TEXT-TO-SQL &amp; ANALYTICS</span>
+<span>•</span>
+<span class="text-white/60">SAAS COPILOT</span>
+</div>
+<h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-4">
+                  QueryMate AI
+                </h3>
+<p class="text-white/70 text-sm leading-relaxed mb-6">
+                  Conversational business intelligence that turns messy questions into fast analytical SQL, charts, and actionable cohort digests.
+                </p>
+<!-- Human Story: Problem & Solution -->
+<div class="space-y-3 mb-8">
+<div class="p-4 rounded-xl bg-black/50 border border-white/5 text-xs">
+<span class="font-mono text-[10px] text-amber-300 uppercase font-semibold block mb-1">The Friction:</span>
+<p class="text-white/70 leading-relaxed">
+                      Non-technical product managers and growth leads waited 4 days for data analysts to answer simple ad-hoc questions about drop-offs.
+                    </p>
+</div>
+<div class="p-4 rounded-xl bg-[#7c3aed]/10 border border-[#7c3aed]/30 text-xs">
+<span class="font-mono text-[10px] text-[#a78bfa] uppercase font-semibold block mb-1">What I Built:</span>
+<p class="text-white/90 leading-relaxed">
+                      Wrote a DuckDB-backed natural language copilot that dynamically introspects schemas, runs syntactically verified queries in memory, and charts results instantly.
+                    </p>
+</div>
+</div>
+</div>
+<div>
+<div class="flex flex-wrap gap-2 mb-6 font-mono text-[11px]">
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">Python</span>
+<span class="px-2.5 py-1 rounded bg-[#7c3aed]/20 text-[#a78bfa] border border-[#7c3aed]/40">DuckDB (In-Memory)</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">LangChain</span>
+<span class="px-2.5 py-1 rounded bg-white/5 text-white/80 border border-white/10">React</span>
+</div>
+<div class="flex items-center gap-5 text-xs font-bold">
+<a class="inline-flex items-center gap-1.5 text-white hover:text-[#a78bfa] transition-colors" href="#contact">
+<span>Live Sandbox</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</a>
+<a class="inline-flex items-center gap-1.5 text-white/50 hover:text-white transition-colors" href="https://github.com/kaelenroy" target="_blank">
+<span>GitHub Repository</span>
+<span class="material-symbols-outlined text-sm">code</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Natural Query & Interactive Chart Preview -->
+<div class="lg:col-span-7">
+<div class="rounded-2xl bg-[#090a0f] p-5 border border-white/10 shadow-2xl space-y-4">
+<div class="p-3.5 rounded-xl bg-[#12141c] border border-white/5 font-mono text-xs">
+<div class="text-[10px] text-white/40 uppercase mb-1">USER QUESTION</div>
+<div class="text-[#a78bfa]">"Why did our gross margin dip by 8% between March 10 and March 18?"</div>
+</div>
+<div class="p-4 rounded-xl bg-[#12141c] border border-white/5">
+<div class="flex justify-between items-center text-xs font-mono mb-2">
+<span class="text-white/80 font-bold">SYNTHESIZED ANSWER &amp; CHART</span>
+<span class="text-emerald-400 text-[10px]">DuckDB: 18ms</span>
+</div>
+<p class="text-xs text-white/70 mb-4">
+                    Ad CAC surged by +42% on campaign <code class="text-[#a78bfa]">#retargeting_v3</code> while SKU inventory zeroed out.
+                  </p>
+<!-- Dynamic Bars Mockup -->
+<div class="h-24 w-full bg-[#090a0f] rounded-lg p-3 flex items-end justify-between gap-1.5 border border-white/5">
+<div class="w-full bg-[#7c3aed]/30 rounded-t h-[40%]"></div>
+<div class="w-full bg-[#7c3aed]/50 rounded-t h-[55%]"></div>
+<div class="w-full bg-[#7c3aed]/70 rounded-t h-[75%]"></div>
+<div class="w-full bg-[#7c3aed] rounded-t h-[95%]"></div>
+<div class="w-full bg-[#a78bfa] rounded-t h-[60%]"></div>
+<div class="w-full bg-[#7c3aed]/40 rounded-t h-[30%]"></div>
+</div>
+<div class="flex justify-between text-[10px] font-mono text-white/40 mt-1.5">
+<span>Mar 10</span>
+<span class="text-[#a78bfa]">Mar 14 (Peak Spike)</span>
+<span>Mar 18</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. How I Build: Stream-of-Consciousness Horizontal Narrative -->
+<section class="py-24 md:py-32 bg-white border-b border-black/[0.06]" id="how-i-build">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<div class="mb-16">
+<div class="font-mono text-xs uppercase tracking-widest text-[#7c3aed] font-bold mb-2">
+          // 03. MY BLUEPRINT
+        </div>
+<h2 class="font-display text-3xl sm:text-4xl font-black text-[#0c0d12] tracking-tight">
+          How I Actually Build Software
+        </h2>
+<p class="text-neutral-500 text-sm mt-2 max-w-xl">
+          No 40-page PDFs or endless meeting rituals. Just disciplined, high-velocity engineering from raw idea to hardened production.
+        </p>
+</div>
+<!-- Expressive Flow with Monumental Numerals & Creator Notes -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+<!-- Step 1 -->
+<div class="rounded-3xl bg-[#faf9fc] border border-black/[0.07] p-6 flex flex-col justify-between hover:border-[#7c3aed] transition-all group">
+<div>
+<div class="font-display text-5xl font-black text-neutral-200 group-hover:text-[#7c3aed]/30 transition-colors mb-4">
+              01
+            </div>
+<h3 class="font-display text-lg font-bold text-[#0c0d12] mb-2">Dissect &amp; Frame</h3>
+<p class="text-neutral-600 text-xs leading-relaxed">
+              Find the root constraint. I talk directly with the founders or team to determine what success actually looks like in numbers.
+            </p>
+</div>
+<div class="mt-6 pt-3 border-t border-black/[0.06] font-mono text-[10px] text-[#7c3aed] font-semibold">
+            &gt; Deliverable: Project Charter
+          </div>
+</div>
+<!-- Step 2 -->
+<div class="rounded-3xl bg-[#faf9fc] border border-black/[0.07] p-6 flex flex-col justify-between hover:border-[#7c3aed] transition-all group">
+<div>
+<div class="font-display text-5xl font-black text-neutral-200 group-hover:text-[#7c3aed]/30 transition-colors mb-4">
+              02
+            </div>
+<h3 class="font-display text-lg font-bold text-[#0c0d12] mb-2">Architect Cleanly</h3>
+<p class="text-neutral-600 text-xs leading-relaxed">
+              Design the relational models, verify latency boundaries, pick the right stack, and avoid speculative tech overkill.
+            </p>
+</div>
+<div class="mt-6 pt-3 border-t border-black/[0.06] font-mono text-[10px] text-[#7c3aed] font-semibold">
+            &gt; Deliverable: System Blueprint
+          </div>
+</div>
+<!-- Step 3 -->
+<div class="rounded-3xl bg-[#faf9fc] border border-black/[0.07] p-6 flex flex-col justify-between hover:border-[#7c3aed] transition-all group">
+<div>
+<div class="font-display text-5xl font-black text-neutral-200 group-hover:text-[#7c3aed]/30 transition-colors mb-4">
+              03
+            </div>
+<h3 class="font-display text-lg font-bold text-[#0c0d12] mb-2">Build in Sprints</h3>
+<p class="text-neutral-600 text-xs leading-relaxed">
+              Fast, focused cycles. Code is committed with type safety, clean tests, and live staging URLs deployed every few days.
+            </p>
+</div>
+<div class="mt-6 pt-3 border-t border-black/[0.06] font-mono text-[10px] text-[#7c3aed] font-semibold">
+            &gt; Deliverable: Working Software
+          </div>
+</div>
+<!-- Step 4 -->
+<div class="rounded-3xl bg-[#faf9fc] border border-black/[0.07] p-6 flex flex-col justify-between hover:border-[#7c3aed] transition-all group">
+<div>
+<div class="font-display text-5xl font-black text-neutral-200 group-hover:text-[#7c3aed]/30 transition-colors mb-4">
+              04
+            </div>
+<h3 class="font-display text-lg font-bold text-[#0c0d12] mb-2">Break &amp; Polish</h3>
+<p class="text-neutral-600 text-xs leading-relaxed">
+              Simulate edge-case failures, run load tests, refine button states and transitions, and ensure real responsiveness.
+            </p>
+</div>
+<div class="mt-6 pt-3 border-t border-black/[0.06] font-mono text-[10px] text-[#7c3aed] font-semibold">
+            &gt; Deliverable: Hardened Code
+          </div>
+</div>
+<!-- Step 5 -->
+<div class="rounded-3xl bg-[#0c0d12] text-white p-6 flex flex-col justify-between group">
+<div>
+<div class="font-display text-5xl font-black text-white/20 group-hover:text-[#a78bfa] transition-colors mb-4">
+              05
+            </div>
+<h3 class="font-display text-lg font-bold text-white mb-2">Deploy &amp; Handover</h3>
+<p class="text-white/70 text-xs leading-relaxed">
+              Zero-downtime cutover, CI/CD pipelines, production monitoring, full docs, and complete code walkthrough.
+            </p>
+</div>
+<div class="mt-6 pt-3 border-t border-white/10 font-mono text-[10px] text-emerald-400 font-semibold">
+            &gt; Deliverable: 100% Ownership
+          </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. About Me: Candid Human Story & Builder Identity -->
+<section class="py-24 md:py-32 bg-[#faf9fc]" id="about">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Left: Authentic Developer Workspace & Story Frame -->
+<div class="lg:col-span-5">
+<div class="rounded-3xl bg-white border border-black/[0.08] p-8 shadow-sm relative overflow-hidden">
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-[#7c3aed]/10 rounded-full blur-2xl"></div>
+<div class="w-16 h-16 rounded-2xl bg-[#0c0d12] text-white flex items-center justify-center font-display font-black text-2xl mb-6 shadow-md">
+<span class="text-[#a78bfa]">KR</span>
+</div>
+<h3 class="font-display text-2xl font-black text-[#0c0d12] mb-1">Kaelen Roy</h3>
+<div class="font-mono text-xs text-[#7c3aed] font-semibold mb-4">Engineer, Creator, Tinkerer</div>
+<p class="text-xs text-neutral-600 leading-relaxed mb-6 font-normal">
+              Based between San Francisco and wherever fast Wi-Fi exists. When I'm not writing code, I'm reading system papers, breaking electronics, or testing new model weights.
+            </p>
+<div class="space-y-3 font-mono text-xs text-neutral-700 pt-5 border-t border-black/[0.06]">
+<div class="flex items-center justify-between">
+<span class="text-neutral-400">FAVORITE STACK:</span>
+<span class="font-semibold text-neutral-900">Next.js + Go + Postgres</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-neutral-400">EDITOR OF CHOICE:</span>
+<span class="font-semibold text-neutral-900">VS Code + Vim Bindings</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-neutral-400">CURRENT EXPERIMENT:</span>
+<span class="font-semibold text-[#7c3aed]">Local Agent Swarms</span>
+</div>
+</div>
+<div class="mt-6 pt-5 border-t border-black/[0.06] flex items-center justify-between">
+<a class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-neutral-800 hover:text-[#7c3aed]" href="https://github.com/kaelenroy" target="_blank">
+<span>github.com/kaelenroy</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</a>
+<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-100 text-neutral-600">Q2 Open</span>
+</div>
+</div>
+</div>
+<!-- Right: Human Manifesto & Why I Build -->
+<div class="lg:col-span-7">
+<div class="font-mono text-xs uppercase tracking-widest text-[#7c3aed] font-bold mb-2">
+            // 04. WHY I BUILD
+          </div>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c0d12] tracking-tight mb-6">
+            Curiosity over dogma.<br/>
+<span class="text-neutral-400 font-semibold">Running software over slides.</span>
+</h2>
+<div class="space-y-4 text-sm sm:text-base text-neutral-600 leading-relaxed mb-8">
+<p>
+              I fell in love with programming because it is the closest thing we have to magic: you string together symbols in a text file, and suddenly machines across continents execute your logic in milliseconds.
+            </p>
+<p>
+              I don't believe in enterprise bloatware or hiding behind twenty layers of middle management. When you work with me, you work directly with the person who designs the tables, writes the logic, and deploys the production cluster.
+            </p>
+</div>
+<!-- Developer Manifesto Points -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+<div class="p-3.5 rounded-xl bg-white border border-black/[0.06]">
+<span class="text-[#7c3aed] font-bold">01 //</span>
+<strong class="text-neutral-900 block mt-1">Direct communication.</strong>
+<span class="text-neutral-500 text-[11px]">No account managers playing broken telephone.</span>
+</div>
+<div class="p-3.5 rounded-xl bg-white border border-black/[0.06]">
+<span class="text-[#7c3aed] font-bold">02 //</span>
+<strong class="text-neutral-900 block mt-1">Pragmatic simplicity.</strong>
+<span class="text-neutral-500 text-[11px]">Never write 1,000 lines when 100 clean lines do the job.</span>
+</div>
+<div class="p-3.5 rounded-xl bg-white border border-black/[0.06]">
+<span class="text-[#7c3aed] font-bold">03 //</span>
+<strong class="text-neutral-900 block mt-1">Deep craft &amp; speed.</strong>
+<span class="text-neutral-500 text-[11px]">Fast iterations without cutting architectural corners.</span>
+</div>
+<div class="p-3.5 rounded-xl bg-white border border-black/[0.06]">
+<span class="text-[#7c3aed] font-bold">04 //</span>
+<strong class="text-neutral-900 block mt-1">Obsessive testing.</strong>
+<span class="text-neutral-500 text-[11px]">If it isn't monitored, it isn't production-ready.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Contact Section: Project Inquiries & Fast-Track Direct Channels -->
+<section class="py-24 md:py-32 bg-[#0c0d12] text-white border-t border-white/[0.08] noise-dark" id="contact">
+<div class="max-w-6xl mx-auto px-6 lg:px-8">
+<div class="max-w-2xl mb-16">
+<div class="font-mono text-xs uppercase tracking-widest text-[#a78bfa] font-bold mb-2">
+          // 05. SAY HELLO
+        </div>
+<h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white mb-4">
+          Got an idea? Let's bring it to life.
+        </h2>
+<p class="text-white/60 text-sm sm:text-base leading-relaxed">
+          Whether it's an ambitious AI concept, a full-stack SaaS MVP, or untangling complex data pipelines — tell me what you're imagining.
+        </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+<!-- Left: Structured Project Form -->
+<div class="lg:col-span-7 bg-[#12141c] rounded-3xl border border-white/[0.09] p-8 shadow-2xl">
+<form class="space-y-6" onsubmit="event.preventDefault();">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">What's your name? *</label>
+<input class="w-full px-4 py-3 rounded-xl bg-[#090a0f] border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#7c3aed]" placeholder="Alex Rivers" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">Your email *</label>
+<input class="w-full px-4 py-3 rounded-xl bg-[#090a0f] border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#7c3aed]" placeholder="alex@domain.com" type="email"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">What kind of project is this?</label>
+<div class="flex flex-wrap gap-2">
+<button class="px-3.5 py-1.5 rounded-lg bg-[#7c3aed] text-white text-xs font-semibold" type="button">Custom Web App</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-medium" type="button">AI / RAG Pipeline</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-medium" type="button">SaaS MVP from scratch</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-medium" type="button">Backend &amp; Automation</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 hover:text-white text-xs font-medium" type="button">Just Brainstorming</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">Approximate Budget</label>
+<select class="w-full px-4 py-3 rounded-xl bg-[#090a0f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#7c3aed]">
+<option>$10k – $25k (Fast MVP or Targeted AI feature)</option>
+<option>$25k – $50k (Comprehensive Production App)</option>
+<option>$50k+ (Enterprise Infrastructure)</option>
+<option>Advisory / Monthly Retainer</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">Ideal Timeline</label>
+<select class="w-full px-4 py-3 rounded-xl bg-[#090a0f] border border-white/10 text-white text-sm focus:outline-none focus:border-[#7c3aed]">
+<option>ASAP (Within 2–4 weeks)</option>
+<option>1 – 2 months</option>
+<option>Flexible / Q3 Planning</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-xs font-mono text-white/60 uppercase mb-2">Describe what you want to build *</label>
+<textarea class="w-full px-4 py-3 rounded-xl bg-[#090a0f] border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#7c3aed]" placeholder="Tell me what the software should do, who uses it, and the main bottleneck you want removed..." rows="4"></textarea>
+</div>
+<button class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-sm transition-all shadow-lg hover:shadow-purple-500/25" type="submit">
+              Send Message 🚀
+            </button>
+</form>
+</div>
+<!-- Right: Fast-Track Voice Discovery & Direct Channels -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Discovery Booking Card -->
+<div class="bg-[#12141c] rounded-3xl border border-white/[0.09] p-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="material-symbols-outlined text-[#a78bfa]">calendar_month</span>
+<h4 class="font-display font-bold text-base text-white">Prefer to talk directly?</h4>
+</div>
+<p class="text-xs text-white/60 leading-relaxed mb-5">
+              Grab 20 minutes on my calendar. We'll skip the sales script and discuss technical feasibility, architectures, and timelines.
+            </p>
+<a class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition-colors" href="#contact">
+<span>Book 20-min Jam Session</span>
+<span class="material-symbols-outlined text-sm">north_east</span>
+</a>
+</div>
+<!-- Direct Channels -->
+<div class="bg-[#12141c] rounded-3xl border border-white/[0.09] p-6 space-y-4">
+<div class="font-mono text-xs uppercase tracking-wider text-white/40">Direct Contact</div>
+<div class="flex items-center gap-3 text-xs">
+<span class="material-symbols-outlined text-[#a78bfa]">mail</span>
+<div>
+<div class="text-white/40 text-[10px] font-mono">DIRECT INBOX</div>
+<div class="text-white font-mono font-medium">kaelen@kaelenroy.dev</div>
+</div>
+</div>
+<div class="flex items-center gap-3 text-xs">
+<span class="material-symbols-outlined text-[#a78bfa]">link</span>
+<div>
+<div class="text-white/40 text-[10px] font-mono">LINKEDIN / NETWORK</div>
+<div class="text-white font-mono font-medium">linkedin.com/in/kaelenroy</div>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-black/40 border border-white/5 text-[11px] text-white/50 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-sm text-[#a78bfa]">lock</span>
+<span>All conversations and ideas are kept strictly confidential under mutual NDA.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Clean Minimal Footer -->
+<footer class="py-12 bg-[#08090d] border-t border-white/[0.08] text-white/50 text-xs font-mono">
+<div class="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-6 h-6 rounded bg-[#7c3aed] flex items-center justify-center text-white text-xs font-extrabold">K</div>
+<span class="text-white font-medium">Kaelen Roy</span>
+<span class="text-white/30">•</span>
+<span>Crafting code, testing limits, shipping software.</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="hover:text-white transition-colors" href="https://github.com/kaelenroy" target="_blank">GitHub</a>
+<a class="hover:text-white transition-colors" href="#about">About</a>
+<a class="hover:text-white transition-colors" href="#work">Projects</a>
+<a class="hover:text-[#a78bfa] transition-colors" href="#contact">Contact</a>
+</div>
+</div>
+</footer>
+</body></html>

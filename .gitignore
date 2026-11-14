@@ -1,0 +1,56 @@
+# Dependencies
+node_modules
+/.pnp
+.pnp.*
+
+# Next.js build outputs
+.next
+portfolio-app/.next
+out
+build
+dist
+dist-ssr
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment files (Sensitive Credentials)
+.env
+.env*.local
+.env.production
+.env.development
+.env.test
+*.pem
+
+# Editor & OS files
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Local Agent / IDE internal artifacts
+.claude
+.codex
+.gemini
+.impeccable
+.taste-skill
+.playwright
+.playwright-cli
+
+# Test & Visual Audit screenshots
+**/test-audit
+coverage
+*.zip

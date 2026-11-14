@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-website-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix portfolio-app run dev",
+    "build": "npm --prefix portfolio-app run build",
+    "start": "npm --prefix portfolio-app run start",
+    "test:audit": "node portfolio-app/e2e-playwright-audit.mjs"
+  }
+}
