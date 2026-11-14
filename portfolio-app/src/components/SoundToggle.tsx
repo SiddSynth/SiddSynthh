@@ -41,8 +41,11 @@ class AudioController {
     });
 
     this.audio.addEventListener("pause", () => {
-      this.isPlaying = false;
-      this.notify();
+      // Only set isPlaying = false if it was an intentional pause, not an autoplay rejection
+      if (this.audio && this.audio.volume === 0) {
+        this.isPlaying = false;
+        this.notify();
+      }
     });
 
     this.audio.addEventListener("ended", () => {
@@ -52,6 +55,7 @@ class AudioController {
   }
 
   private checkAndAutoStart() {
+    // Respect explicit session mute if user manually clicked Sound OFF
     try {
       const saved = sessionStorage.getItem("portfolio_sound_enabled");
       if (saved === "false") {
@@ -66,11 +70,13 @@ class AudioController {
   }
 
   private attemptAutoPlay() {
+    this.initAudio();
     if (!this.audio) return;
 
+    // First attempt direct playback
     this.playAndFadeIn().catch(() => {
-      // Browser autoplay policy prevented immediate audio before user gesture
-      // Attach one-time global interaction unlock listener
+      // Browser autoplay policy prevented immediate sound before user gesture.
+      // Attach global interaction unlock listeners on first tap/click/scroll/touch!
       this.attachUnlockListener();
     });
   }
@@ -81,22 +87,24 @@ class AudioController {
 
     this.boundUnlock = () => {
       this.detachUnlockListener();
-      // Unlock audio if user hasn't toggled sound OFF
-      if (this.isPlaying) {
+      // Unlock audio if user hasn't manually muted
+      if (this.isPlaying && this.audio && this.audio.paused) {
         this.playAndFadeIn().catch(() => {});
       }
     };
 
-    window.addEventListener("pointerdown", this.boundUnlock, { once: true, passive: true });
-    window.addEventListener("keydown", this.boundUnlock, { once: true, passive: true });
-    window.addEventListener("scroll", this.boundUnlock, { once: true, passive: true });
+    const events = ["pointerdown", "touchstart", "click", "keydown", "wheel", "scroll"];
+    events.forEach((evt) => {
+      window.addEventListener(evt, this.boundUnlock!, { once: true, capture: true, passive: true });
+    });
   }
 
   private detachUnlockListener() {
     if (!this.unlockListenerAttached || !this.boundUnlock || typeof window === "undefined") return;
-    window.removeEventListener("pointerdown", this.boundUnlock);
-    window.removeEventListener("keydown", this.boundUnlock);
-    window.removeEventListener("scroll", this.boundUnlock);
+    const events = ["pointerdown", "touchstart", "click", "keydown", "wheel", "scroll"];
+    events.forEach((evt) => {
+      window.removeEventListener(evt, this.boundUnlock!, { capture: true });
+    });
     this.unlockListenerAttached = false;
     this.boundUnlock = null;
   }
@@ -118,9 +126,14 @@ class AudioController {
     this.initAudio();
     if (!this.audio) return;
 
-    if (this.isPlaying) {
+    // Check if audio is ACTUALLY playing sound right now
+    const isActivelyEmittingAudio = !this.audio.paused && this.isPlaying;
+
+    if (isActivelyEmittingAudio) {
+      // User wants to mute
       this.fadeOutAndPause();
     } else {
+      // Audio was paused or blocked by autoplay -> Start playing immediately on this click!
       await this.playAndFadeIn();
     }
   }
@@ -160,7 +173,6 @@ class AudioController {
         }
       }, stepTime);
     } catch (err) {
-      // Re-throw so caller can attach gesture unlock listener if needed
       this.notify();
       throw err;
     }
