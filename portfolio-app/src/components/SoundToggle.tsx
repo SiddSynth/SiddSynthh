@@ -6,14 +6,17 @@ import React, { useSyncExternalStore } from "react";
 class AudioController {
   private static instance: AudioController;
   private audio: HTMLAudioElement | null = null;
-  private isPlaying: boolean = false;
+  private isPlaying: boolean = true; // SOUND ON BY DEFAULT
   private listeners: Set<() => void> = new Set();
   private fadeInterval: NodeJS.Timeout | null = null;
   private targetVolume: number = 0.08; // Low, comfortable ambient volume
+  private unlockListenerAttached: boolean = false;
+  private boundUnlock: (() => void) | null = null;
 
   private constructor() {
     if (typeof window !== "undefined") {
       this.initAudio();
+      this.checkAndAutoStart();
     }
   }
 
@@ -48,6 +51,56 @@ class AudioController {
     });
   }
 
+  private checkAndAutoStart() {
+    try {
+      const saved = sessionStorage.getItem("portfolio_sound_enabled");
+      if (saved === "false") {
+        this.isPlaying = false;
+        return;
+      }
+    } catch {}
+
+    // Sound is ON by default
+    this.isPlaying = true;
+    this.attemptAutoPlay();
+  }
+
+  private attemptAutoPlay() {
+    if (!this.audio) return;
+
+    this.playAndFadeIn().catch(() => {
+      // Browser autoplay policy prevented immediate audio before user gesture
+      // Attach one-time global interaction unlock listener
+      this.attachUnlockListener();
+    });
+  }
+
+  private attachUnlockListener() {
+    if (this.unlockListenerAttached || typeof window === "undefined") return;
+    this.unlockListenerAttached = true;
+
+    this.boundUnlock = () => {
+      this.detachUnlockListener();
+      // Unlock audio if user hasn't toggled sound OFF
+      if (this.isPlaying) {
+        this.playAndFadeIn().catch(() => {});
+      }
+    };
+
+    window.addEventListener("pointerdown", this.boundUnlock, { once: true, passive: true });
+    window.addEventListener("keydown", this.boundUnlock, { once: true, passive: true });
+    window.addEventListener("scroll", this.boundUnlock, { once: true, passive: true });
+  }
+
+  private detachUnlockListener() {
+    if (!this.unlockListenerAttached || !this.boundUnlock || typeof window === "undefined") return;
+    window.removeEventListener("pointerdown", this.boundUnlock);
+    window.removeEventListener("keydown", this.boundUnlock);
+    window.removeEventListener("scroll", this.boundUnlock);
+    this.unlockListenerAttached = false;
+    this.boundUnlock = null;
+  }
+
   public subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -73,6 +126,7 @@ class AudioController {
   }
 
   private async playAndFadeIn() {
+    this.initAudio();
     if (!this.audio) return;
     if (this.fadeInterval) clearInterval(this.fadeInterval);
 
@@ -106,14 +160,19 @@ class AudioController {
         }
       }, stepTime);
     } catch (err) {
-      console.warn("Audio autoplay blocked by browser policy until user interaction:", err);
-      this.isPlaying = false;
+      // Re-throw so caller can attach gesture unlock listener if needed
       this.notify();
+      throw err;
     }
   }
 
   private fadeOutAndPause() {
-    if (!this.audio) return;
+    this.detachUnlockListener();
+    if (!this.audio) {
+      this.isPlaying = false;
+      this.notify();
+      return;
+    }
     if (this.fadeInterval) clearInterval(this.fadeInterval);
 
     try {
@@ -164,8 +223,8 @@ export default function SoundToggle({ isCompact = false, className = "" }: Sound
 
   const isPlaying = useSyncExternalStore(
     controller ? controller.subscribe : emptySubscribe,
-    controller ? controller.getSnapshot : () => false,
-    () => false
+    controller ? controller.getSnapshot : () => true, // default ON
+    () => true // SSR default ON
   );
 
   const handleToggle = () => {
@@ -175,13 +234,17 @@ export default function SoundToggle({ isCompact = false, className = "" }: Sound
   };
 
   if (!isClient) {
-    // Elegant SSR placeholder to avoid layout shift
+    // Elegant SSR placeholder defaulting to SOUND ON
     return (
       <div
-        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-stone-800/80 bg-stone-950/40 text-stone-400 font-mono text-[11px] uppercase tracking-wider opacity-60 ${className}`}
+        className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-violet-500/50 bg-violet-950/40 text-violet-200 font-mono text-[11px] uppercase tracking-wider opacity-90 ${className}`}
       >
-        <span className="w-3.5 h-3.5" />
-        {!isCompact && <span>SOUND OFF</span>}
+        <div className="flex items-center gap-[2.5px] h-3.5" aria-hidden="true">
+          <span className="w-[2px] h-2 rounded-full bg-violet-400" />
+          <span className="w-[2px] h-3 rounded-full bg-violet-400" />
+          <span className="w-[2px] h-1.5 rounded-full bg-violet-400" />
+        </div>
+        {!isCompact && <span className="text-violet-300">SOUND ON</span>}
       </div>
     );
   }
