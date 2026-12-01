@@ -1,20 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SYSTEM_STAGES } from "@/data/portfolioData";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export default function SystemChapter() {
   const [activeStep, setActiveStep] = useState<number>(0);
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const bgRef = useRef<HTMLDivElement>(null);
 
   const stageLogs = [
     {
@@ -67,80 +58,29 @@ export default function SystemChapter() {
       logs: [
         "Shipped to Vercel production edge with automated health monitoring.",
         "Automated operational ticket creation on hardware fault detection.",
-        "Achieved observable 99.9% uptime with real-time telemetry streaming.",
+        "Monitor availability and telemetry after deployment.",
       ],
-      metric: "SLO ADHERENCE: 99.9% LIVE",
+      metric: "EXAMPLE SLO: 99.9%",
     },
   ];
 
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Smooth Fade-In on Scroll
-      if (contentRef.current) {
-        gsap.fromTo(
-          contentRef.current,
-          { opacity: 0, y: 35 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 80%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      }
-
-      // Parallax subtle drift on background
-      if (bgRef.current) {
-        gsap.to(bgRef.current, {
-          y: 70,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       id="system"
-      className="relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 py-32 overflow-hidden"
+      className="scenic-chapter relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 py-32 overflow-hidden"
     >
       {/* CONTINUOUS ENVIRONMENTAL BACKGROUND: Chapter 04 Midnight Canyon & Conduit Fissures */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
-      >
+      <div className="scenic-background absolute inset-0 pointer-events-none z-0" aria-hidden="true">
         <Image
           src="/images/system-bg.webp"
-          alt="Midnight Mountain Canyon"
+          alt=""
           fill
           sizes="100vw"
-          className="object-cover object-center opacity-45 mix-blend-screen scale-105 transform-gpu animate-ambient-drift"
+          className="object-cover object-center opacity-45 scenic-parallax"
         />
-        {/* Seamless Atmospheric Mist Top Blend from Chapter 03 */}
-        <div className="absolute top-0 inset-x-0 h-56 bg-gradient-to-b from-[#09090b] via-[#09090b]/60 to-transparent" />
-        {/* Soft Radial Vignette */}
-        <div className="absolute inset-0 bg-radial from-transparent via-[#09090b]/35 to-[#09090b]/85" />
-        {/* Seamless Atmospheric Mist Bottom Blend into Chapter 05 */}
-        <div className="absolute bottom-0 inset-x-0 h-56 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-transparent" />
       </div>
 
-      <div ref={contentRef} className="max-w-7xl mx-auto space-y-24 relative z-10 transition-opacity">
+      <div className="max-w-7xl mx-auto space-y-24 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16 pb-8 border-b border-stone-800/80">
           <div>
@@ -182,9 +122,9 @@ export default function SystemChapter() {
                 <button
                   key={stg.step}
                   onClick={() => setActiveStep(i)}
-                  className={`text-left p-3.5 rounded-2xl border transition-all duration-300 relative ${
+                  className={`text-left p-3.5 rounded-2xl border transition-colors duration-300 relative ${
                     isSelected
-                      ? "bg-violet-950/60 border-violet-500/80 text-white shadow-[0_0_20px_rgba(139,92,246,0.3)]"
+                      ? "bg-violet-950/60 border-violet-500/80 text-white"
                       : "bg-stone-900/40 border-stone-800/80 text-stone-400 hover:text-stone-200 hover:border-stone-700"
                   }`}
                 >
@@ -207,7 +147,7 @@ export default function SystemChapter() {
           {/* Active Stage Deep Inspection Terminal */}
           <div className="rounded-2xl border border-stone-800 bg-stone-950/90 p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="px-3 py-1 rounded-full border border-violet-500/30 bg-violet-950/40 text-violet-300 font-mono text-[11px] uppercase tracking-wider">
                   {SYSTEM_STAGES[activeStep].step} {"//"} {SYSTEM_STAGES[activeStep].name}
                 </span>
@@ -216,6 +156,8 @@ export default function SystemChapter() {
                   {stageLogs[activeStep].metric}
                 </span>
               </div>
+
+              <p className="text-xs text-stone-400">Illustrative workflow and example metrics.</p>
 
               <h3 className="font-serif text-2xl sm:text-3xl text-stone-100 font-light">
                 {SYSTEM_STAGES[activeStep].heading}

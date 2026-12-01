@@ -91,7 +91,7 @@ export const PROJECTS: Project[] = [
     technologies: ["Next.js", "NestJS", "TypeORM", "PostgreSQL", "Neon", "TypeScript"],
     metrics: [
       { label: "PROTOCOL", value: "OCPP 2.0.1" },
-      { label: "TELEMETRY", value: "Sub-Second Tick" },
+      { label: "TELEMETRY", value: "Simulated Feed" },
       { label: "DATA STORE", value: "Serverless Postgres" },
     ],
     repoUrl: "https://github.com/SiddSynth/EV-Charger-Operations-Platform",
@@ -105,16 +105,16 @@ export const PROJECTS: Project[] = [
     category: "NATURAL LANGUAGE BI & SQL SYNTHESIS",
     tagline: "Natural language query translation for 100K+ transactions across 9 relational tables",
     description:
-      "Conversational business intelligence system that turns unformatted business questions into syntactically verified SQL queries, executing instantly against 100K+ transactions to surface dynamic charts.",
+      "Conversational business intelligence system that turns unformatted business questions into syntactically verified SQL queries, running queries against 100K+ transactions to surface dynamic charts.",
     problem:
       "Non-technical stakeholders and product leads often wait days for data engineering teams to answer ad-hoc metric attribution questions, slowing strategic decision velocity.",
     solution:
-      "Built a natural language-to-SQL platform allowing non-technical users to query 100K+ e-commerce transactions without writing SQL. Integrated 9 relational tables into a unified SQLite database and used Google Gemini to generate SQL queries and natural language insights in under 35ms.",
+      "Built a natural language-to-SQL platform allowing non-technical users to query 100K+ e-commerce transactions without writing SQL. Integrated 9 relational tables into a unified SQLite database and used Google Gemini to generate SQL and summarize results.",
     technologies: ["Google Gemini API", "SQLite", "Python", "LangChain", "DuckDB", "React"],
     metrics: [
       { label: "DATA VOLUME", value: "100K+ Transactions" },
       { label: "DATA SCHEMA", value: "9 Relational Tables" },
-      { label: "EXECUTION LATENCY", value: "< 35ms Execution" },
+      { label: "QUERY INTERFACE", value: "Natural Language" },
     ],
     repoUrl: "https://github.com/SiddSynth/querymate-ai-business-intelligence",
     accent: "from-indigo-500/20 via-violet-500/10 to-transparent",
@@ -130,12 +130,12 @@ export const PROJECTS: Project[] = [
     problem:
       "Standard vector-only RAG pipelines collapse when reading dense tabular financial filings, misaligning numbers across fiscal quarters, hallucinating balance sheet metrics, and hitting API rate limits.",
     solution:
-      "Ingested 129 MB of financial PDFs (10-K, 10-Q, 8-K) and split them into 1,308 chunks. Built a hybrid retriever combining BM25 keyword matching with ChromaDB vector search and LangChain. Developed an intelligent routing agent with proactive cooldown logic (2.63s latency), achieving 100% routing accuracy, 94% retrieval relevance, and 100% context faithfulness.",
+      "Ingested 129 MB of financial PDFs (10-K, 10-Q, 8-K) and split them into 1,308 chunks. Built a hybrid retriever combining BM25 keyword matching with ChromaDB vector search and LangChain. Added an agent that routes queries and manages API cooldowns.",
     technologies: ["Python", "LangChain", "Hugging Face", "ChromaDB", "BM25", "FastAPI"],
     metrics: [
       { label: "DATA INGESTION", value: "129 MB (1,308 Chunks)" },
-      { label: "ACCURACY / FAITHFULNESS", value: "100% / 100%" },
-      { label: "RETRIEVAL RELEVANCE", value: "94% (2.63s Latency)" },
+      { label: "RETRIEVAL", value: "BM25 + Vector Search" },
+      { label: "SOURCE MATERIAL", value: "SEC Filings" },
     ],
     repoUrl: "https://github.com/SiddSynth/agentic-rag-financial-analyst",
     accent: "from-cyan-500/20 via-violet-500/10 to-transparent",
@@ -147,7 +147,7 @@ export const PROJECTS: Project[] = [
     category: "CIVIC AI & MULTILINGUAL NLP",
     tagline: "Unified multilingual discovery gateway for Indian government welfare schemes",
     description:
-      "A citizen-first conversational gateway enabling millions of citizens to discover and verify eligibility for central and state government welfare schemes in English, Hindi, and Hinglish.",
+      "A citizen-first conversational gateway helping citizens discover and verify eligibility for central and state government welfare schemes in English, Hindi, and Hinglish.",
     problem:
       "Citizens miss out on vital welfare benefits and subsidies because criteria are locked inside complex bureaucratic circulars spread across 80+ isolated department portals.",
     solution:
@@ -156,7 +156,7 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: "LANGUAGES", value: "English · Hindi · Hinglish" },
       { label: "VECTOR STORE", value: "Qdrant Vector DB" },
-      { label: "MATCH ACCURACY", value: "Top-3 Semantic Fit" },
+      { label: "DISCOVERY", value: "Semantic Search" },
     ],
     repoUrl: "https://github.com/SiddSynth/GovOne",
     liveUrl: "https://gov-one-seven.vercel.app/",
@@ -173,15 +173,52 @@ export const PROJECTS: Project[] = [
     problem:
       "Gross sales figures masked severe negative profit margins across regional sub-categories; uncontrolled discounting up to 80% led to an undetected $25.7K loss in Texas operations.",
     solution:
-      "Analyzed a $2.30M retail sales dataset with 9,994 records across 4 regions using Python and Pandas. Built predictive machine learning models (Linear Regression, Random Forest, Prophet; Random Forest RMSE: 677) and designed an interactive Power BI dashboard tracking sales, profit margins, and regional performance.",
+      "Analyzed a $2.30M retail sales dataset with 9,994 records across 4 regions using Python and Pandas. Built predictive machine learning models (Linear Regression, Random Forest, Prophet) and designed an interactive Power BI dashboard tracking sales, profit margins, and regional performance.",
     technologies: ["Python", "Pandas", "Scikit-learn", "Prophet", "Power BI", "SQL"],
     metrics: [
       { label: "DATASET SCOPE", value: "$2.30M (9,994 Records)" },
       { label: "LOSS MITIGATION", value: "$25.7K Loss in Texas" },
-      { label: "MODEL PERFORMANCE", value: "RF RMSE: 677 · Prophet" },
+      { label: "FORECASTING", value: "Random Forest · Prophet" },
     ],
     repoUrl: "https://github.com/SiddSynth",
     accent: "from-blue-500/20 via-violet-500/10 to-transparent",
+  },
+  {
+    id: "ai-sentinel",
+    number: "06",
+    title: "AI Sentinel",
+    category: "CONVERSATIONAL AI EVALUATION",
+    tagline: "Test conversational agents before they go live",
+    description: "An independent prototype that simulates difficult customer conversations and helps teams evaluate agent responses before deployment.",
+    problem: "An agent can handle routine requests and still fail when a customer asks for a policy exception or changes direction mid-conversation.",
+    solution: "Run multi-turn scenarios with simulated customer personas, review failures across safety, policy compliance, and response quality, then export a validation report.",
+    technologies: ["Python", "Google Gemini"],
+    metrics: [
+      { label: "SCENARIOS", value: "Simulated Customers" },
+      { label: "EVALUATION", value: "Multi-Turn Dialogues" },
+      { label: "OUTPUT", value: "PDF Report" },
+    ],
+    repoUrl: "https://github.com/SiddSynth/AI-Sentinal",
+    liveUrl: "https://drive.google.com/file/d/1lhV2aC5osRzm2ORcVOYxeR_nVM6qbjfb/view?usp=sharing",
+    accent: "from-violet-500/20 via-purple-500/10 to-transparent",
+  },
+  {
+    id: "podcast-os",
+    number: "07",
+    title: "Podcast OS",
+    category: "AI TOOLS FOR PODCAST PRODUCTION",
+    tagline: "From guest research to the clips worth keeping",
+    description: "A production workspace for researching guests, drafting interview questions, searching transcripts, and finding candidate clips.",
+    problem: "Podcast teams often piece together episode prep and post-production across separate documents, transcripts, and tools.",
+    solution: "Bring guest research, transcript search, clip discovery, and sponsor outreach into one workspace backed by a FastAPI service.",
+    technologies: ["Next.js", "FastAPI", "LangChain", "Google Gemini", "ChromaDB"],
+    metrics: [
+      { label: "PRE-PRODUCTION", value: "Guest Research" },
+      { label: "POST-PRODUCTION", value: "Transcript Search" },
+      { label: "EDITORIAL TOOLS", value: "Clip Discovery" },
+    ],
+    repoUrl: "https://github.com/SiddSynth/Podcast-OS",
+    accent: "from-indigo-500/20 via-violet-500/10 to-transparent",
   },
 ];
 

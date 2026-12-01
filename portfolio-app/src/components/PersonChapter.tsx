@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   EXPERIENCES,
   SKILL_CATEGORIES,
@@ -12,84 +10,26 @@ import {
   CERTIFICATIONS,
 } from "@/data/portfolioData";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
 export default function PersonChapter() {
   const [activeCategory, setActiveCategory] = useState<string>(SKILL_CATEGORIES[0].category);
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const bgRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Smooth Fade-In on Scroll
-      if (contentRef.current) {
-        gsap.fromTo(
-          contentRef.current,
-          { opacity: 0, y: 35 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 80%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      }
-
-      // Parallax subtle drift on background
-      if (bgRef.current) {
-        gsap.to(bgRef.current, {
-          y: 70,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
 
   return (
     <section
-      ref={sectionRef}
       id="person"
-      className="relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 py-32 overflow-hidden"
+      className="scenic-chapter relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 py-32 overflow-hidden"
     >
       {/* CONTINUOUS ENVIRONMENTAL BACKGROUND: Chapter 06 Contemplative Valley & Silver Mist */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
-      >
+      <div className="scenic-background absolute inset-0 pointer-events-none z-0" aria-hidden="true">
         <Image
           src="/images/person-bg.webp"
-          alt="Contemplative Mountain Valley & Silver Mist"
+          alt=""
           fill
           sizes="100vw"
-          className="object-cover object-center opacity-45 mix-blend-screen scale-105 transform-gpu animate-ambient-drift"
+          className="object-cover object-center opacity-45 scenic-parallax"
         />
-        {/* Seamless Atmospheric Mist Top Blend from Chapter 05 */}
-        <div className="absolute top-0 inset-x-0 h-56 bg-gradient-to-b from-[#09090b] via-[#09090b]/60 to-transparent" />
-        {/* Soft Radial Vignette */}
-        <div className="absolute inset-0 bg-radial from-transparent via-[#09090b]/35 to-[#09090b]/85" />
-        {/* Seamless Atmospheric Mist Bottom Blend into Chapter 07 */}
-        <div className="absolute bottom-0 inset-x-0 h-56 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-transparent" />
       </div>
 
-      <div ref={contentRef} className="max-w-7xl mx-auto space-y-24 relative z-10 transition-opacity">
+      <div className="max-w-7xl mx-auto space-y-24 relative z-10">
         {/* Part 1: Human Manifesto & Candid Identity */}
         <div>
           <div className="flex items-center gap-3 mb-6">
@@ -114,7 +54,7 @@ export default function PersonChapter() {
                   {PROFILE.bio}
                 </p>
                 <p>
-                  I don&apos;t believe in enterprise bloatware or hiding behind abstract layers of bureaucracy. I build with direct ownership—designing schemas, writing verified endpoints, evaluating model inference latency, and polishing every pixel.
+                  I like following a problem all the way through, from the first sketch to a working system. That can mean tracing a slow query, testing an AI response, or spending one more evening on the spacing.
                 </p>
               </div>
 
@@ -161,7 +101,7 @@ export default function PersonChapter() {
             </div>
 
             {/* Right: Personal Detail Card */}
-            <div className="lg:col-span-5 p-8 rounded-3xl border border-stone-800/80 bg-stone-950/60 backdrop-blur-md space-y-6">
+            <div className="lg:col-span-5 p-8 rounded-3xl border border-stone-800/80 bg-stone-950/60 space-y-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-violet-950/60 border border-violet-500/40 flex items-center justify-center font-mono text-lg font-bold text-violet-300">
                   {PROFILE.monogram}
@@ -196,7 +136,7 @@ export default function PersonChapter() {
                 <div className="flex justify-between py-1">
                   <span className="text-stone-500 uppercase tracking-wider">STATUS:</span>
                   <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     Immediate Availability
                   </span>
                 </div>
@@ -207,7 +147,7 @@ export default function PersonChapter() {
                   href="/resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full border border-violet-500/30 bg-violet-600/20 hover:bg-violet-600/30 text-white font-mono text-xs uppercase tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(139,92,246,0.25)]"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full border border-violet-500/30 bg-violet-600/20 hover:bg-violet-600/30 text-white font-mono text-xs uppercase tracking-widest transition-colors duration-300"
                 >
                   <span>Download Complete Resume</span>
                   <span>↗</span>
@@ -230,7 +170,7 @@ export default function PersonChapter() {
             {EXPERIENCES.map((exp) => (
               <div
                 key={exp.company}
-                className="p-8 rounded-3xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 transition-all duration-300 space-y-5"
+                className="p-8 rounded-3xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 transition-colors duration-300 space-y-5"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -284,7 +224,7 @@ export default function PersonChapter() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Education Block */}
-            <div className="lg:col-span-5 p-8 rounded-3xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 transition-all duration-300 space-y-4">
+            <div className="lg:col-span-5 p-8 rounded-3xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 transition-colors duration-300 space-y-4">
               <span className="font-mono text-[10px] uppercase tracking-widest text-violet-400 block">
                 {EDUCATION.period}
               </span>
@@ -309,7 +249,7 @@ export default function PersonChapter() {
               {CERTIFICATIONS.map((cert) => (
                 <div
                   key={cert.title}
-                  className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/50 hover:border-violet-500/40 hover:bg-stone-900/40 transition-all duration-300 flex flex-col justify-between space-y-4"
+                  className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/50 hover:border-violet-500/40 hover:bg-stone-900/40 transition-colors duration-300 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -351,9 +291,9 @@ export default function PersonChapter() {
                   <button
                     key={cat.category}
                     onClick={() => setActiveCategory(cat.category)}
-                    className={`shrink-0 px-4 py-2 rounded-xl font-mono text-xs tracking-wider transition-all border ${
+                    className={`shrink-0 px-4 py-2 rounded-xl font-mono text-xs tracking-wider transition-colors border ${
                       isSelected
-                        ? "bg-violet-950/60 border-violet-500/60 text-white shadow-[0_0_15px_rgba(139,92,246,0.25)]"
+                        ? "bg-violet-950/60 border-violet-500/60 text-white"
                         : "bg-stone-950/40 border-stone-800 text-stone-400 hover:text-stone-200"
                     }`}
                   >
@@ -384,7 +324,7 @@ export default function PersonChapter() {
                     {cat.skills.map((s) => (
                       <div
                         key={s}
-                        className="p-3.5 rounded-xl border border-stone-800/80 bg-stone-900/50 hover:border-violet-500/40 hover:bg-stone-900 text-center transition-all group"
+                        className="p-3.5 rounded-xl border border-stone-800/80 bg-stone-900/50 hover:border-violet-500/40 hover:bg-stone-900 text-center transition-colors group"
                       >
                         <span className="font-mono text-xs text-stone-200 group-hover:text-white font-medium block truncate">
                           {s}

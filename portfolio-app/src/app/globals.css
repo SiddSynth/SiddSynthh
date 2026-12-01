@@ -14,7 +14,7 @@
 }
 
 html {
-  /* Prevent native scroll easing from clashing with GSAP ScrollTrigger scrub */
+  /* Chapter links use the browser’s native anchor navigation. */
   scroll-behavior: auto;
   background-color: #09090b;
   color-scheme: dark;
@@ -24,7 +24,6 @@ body {
   background-color: #09090b;
   color: #f4f4f6;
   font-family: var(--font-sans);
-  overflow-x: hidden;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -44,38 +43,20 @@ body {
   background: #3d3d4e;
 }
 
-/* Subtle Living Atmospheric Background Animation */
-@keyframes ambientDrift {
-  0% {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.07) translate3d(-0.8%, -0.5%, 0);
-  }
-  100% {
-    transform: scale(1.04) translate3d(0.6%, 0.3%, 0);
-  }
-}
-
-.animate-ambient-drift {
-  animation: ambientDrift 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
 /* Subtle Equalizer Sound Bar Pulse for Ambient Audio Toggle */
 @keyframes soundBar1 {
-  0%, 100% { height: 4px; }
-  50% { height: 13px; }
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(0.9); }
 }
 
 @keyframes soundBar2 {
-  0%, 100% { height: 12px; }
-  50% { height: 5px; }
+  0%, 100% { transform: scaleY(0.85); }
+  50% { transform: scaleY(0.4); }
 }
 
 @keyframes soundBar3 {
-  0%, 100% { height: 6px; }
-  50% { height: 14px; }
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
 }
 
 .animate-sound-bar-1 {
@@ -95,6 +76,159 @@ body {
   .animate-sound-bar-2,
   .animate-sound-bar-3 {
     animation: none !important;
-    height: 8px !important;
   }
+}
+
+.hero-journey {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+}
+
+.hero-scene { display: contents; }
+.hero-portal, .hero-intro { grid-area: 1 / 1; }
+.hero-landscape, .hero-discovery, .hero-discovery-anchor { grid-area: 2 / 1; }
+.hero-portal, .hero-landscape { position: relative; overflow: hidden; }
+.hero-film { display: none; }
+
+.hero-panel {
+  position: relative;
+  display: grid;
+  align-items: center;
+  z-index: 1;
+  padding: 7rem max(1.5rem, calc((100% - 72rem) / 2)) 5rem;
+  background:
+    linear-gradient(90deg, #09090bdf, #09090b70 65%, #09090b22),
+    linear-gradient(0deg, #09090b, transparent 32%, transparent 68%, #09090b99);
+}
+
+.hero-intro { min-height: 100svh; }
+.hero-discovery { min-height: 75svh; }
+.hero-type { max-width: 44rem; }
+.hero-discovery-anchor { align-self: start; position: relative; }
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  color: #faf8f5;
+}
+.hero-title em { color: #ddd0ff; font-weight: 500; }
+.hero-chapter-label {
+  margin-bottom: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ddd0ff;
+}
+.hero-lede {
+  max-width: 32rem;
+  margin-block: 1.5rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.65;
+  color: #e7e1ea;
+}
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hero-journey {
+    display: block;
+    height: 255svh;
+  }
+  .hero-scene {
+    display: grid;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    overflow: clip;
+  }
+  .hero-portal, .hero-landscape, .hero-film, .hero-panel { grid-area: 1 / 1; }
+  .hero-film {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    opacity: 0;
+  }
+  .hero-film[data-ready] { opacity: 1; }
+  .hero-landscape { opacity: 0; }
+  .hero-scene::after {
+    content: "";
+    grid-area: 1 / 1;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, #09090bbd, #09090b50 54%, #09090b08 82%),
+      linear-gradient(0deg, #09090b, transparent 26%, transparent 75%, #09090b99);
+  }
+  .hero-panel {
+    min-height: 0;
+    background: none;
+  }
+  .hero-discovery { opacity: 0; }
+  .hero-discovery-anchor {
+    position: absolute;
+    top: 108svh;
+    left: 0;
+    width: 1px;
+    height: 1px;
+  }
+}
+
+:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 4px; }
+:where(main [id]) { scroll-margin-top: 4.5rem; }
+#hero { scroll-margin-top: 0; }
+
+.scenic-background {
+  content-visibility: auto;
+  overflow: clip;
+}
+
+.scenic-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#09090b, transparent) top / 100% 14rem no-repeat,
+    linear-gradient(0deg, #09090b, transparent) bottom / 100% 14rem no-repeat,
+    radial-gradient(ellipse at center, transparent 20%, #09090b85);
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  @supports (animation-timeline: view()) {
+    @keyframes chapter-parallax {
+      from { transform: translateY(-1.25rem) scale(1.035); }
+      to { transform: translateY(1.25rem) scale(1.035); }
+    }
+    .scenic-chapter { view-timeline-name: --chapter; }
+    .scenic-parallax {
+      animation: chapter-parallax linear both;
+      animation-timeline: --chapter;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .decorative-cursor { display: none; }
 }

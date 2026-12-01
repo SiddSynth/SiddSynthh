@@ -1,53 +1,96 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useRef } from "react";
 import { CHAPTERS, PROFILE } from "@/data/portfolioData";
 import SoundToggle from "@/components/SoundToggle";
 
-interface NavbarProps {
-  activeChapter?: string;
-}
-
-export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
+export default function Navbar() {
+  const [activeChapter, setActiveChapter] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const chapters = CHAPTERS.map(({ id }) => document.getElementById(id));
+    let starts: number[] = [];
+    let viewportHeight = 0;
+    let bottom = 0;
+    let active = "";
+    let hasScrolled = false;
 
-  // Close mobile menu on resize to desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setMobileMenuOpen(false);
+    const track = () => {
+      const y = window.scrollY;
+      const marker = y + viewportHeight * 0.32;
+      let index = starts.length - 1;
+      if (y < bottom - 2 || bottom <= 0) {
+        while (index > 0 && starts[index] > marker) index--;
+      }
+      const next = CHAPTERS[index].id;
+      if (next !== active) {
+        active = next;
+        setActiveChapter(next);
+      }
+      if (hasScrolled !== (y > 40)) {
+        hasScrolled = y > 40;
+        setScrolled(hasScrolled);
       }
     };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+
+    const measure = () => {
+      const y = window.scrollY;
+      viewportHeight = window.innerHeight;
+      starts = chapters.map((chapter) => (chapter?.getBoundingClientRect().top ?? Infinity) + y);
+      bottom = document.documentElement.scrollHeight - viewportHeight;
+      track();
+    };
+
+    const observer = new ResizeObserver(measure);
+    chapters.forEach((chapter) => { if (chapter) observer.observe(chapter); });
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", track, { passive: true });
+    measure();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", track);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileMenuOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 px-6 sm:px-10 lg:px-16 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 2xl:px-16 py-3.5 border-b transition-colors duration-200 ${
           scrolled
-            ? "py-3.5 bg-[#09090b]/80 backdrop-blur-xl border-b border-white/[0.06] shadow-[0_4px_30px_rgba(0,0,0,0.6)]"
-            : "py-6 bg-transparent"
+            ? "bg-[#09090b]/95 border-white/[0.08]"
+            : "bg-transparent border-transparent"
         }`}
       >
         <nav className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Left: SS Monogram & Name */}
-          <Link
+          <a
             href="#hero"
             className="group flex items-center gap-3 text-stone-200 hover:text-white transition-colors"
           >
-            <div className="w-8 h-8 rounded-full border border-stone-700/60 bg-stone-900/60 backdrop-blur-md flex items-center justify-center font-mono text-xs font-semibold tracking-wider text-stone-300 group-hover:border-violet-500/60 group-hover:text-violet-200 group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all duration-300">
+            <div className="w-8 h-8 rounded-full border border-stone-700/60 bg-stone-900/60 flex items-center justify-center font-mono text-xs font-semibold tracking-wider text-stone-300 group-hover:border-violet-500/60 group-hover:text-violet-200 transition-colors duration-300">
               {PROFILE.monogram}
             </div>
             <div className="flex flex-col">
@@ -58,19 +101,20 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
                 AI · DATA · SOFTWARE
               </span>
             </div>
-          </Link>
+          </a>
 
           {/* Centre: Chapter Navigation with Active-State Tracking (Desktop) */}
-          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 px-3 py-1.5 rounded-full border border-white/[0.07] bg-stone-950/40 backdrop-blur-md">
+          <div className="hidden xl:flex items-center gap-1.5 xl:gap-2 px-3 py-1.5 rounded-full border border-white/[0.07] bg-stone-950/40">
             {CHAPTERS.map((ch) => {
               const isActive = activeChapter === ch.id;
               return (
-                <Link
+                <a
                   key={ch.id}
                   href={`#${ch.id}`}
-                  className={`group relative flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] tracking-wider transition-all duration-200 ${
+                  aria-current={isActive ? "location" : undefined}
+                  className={`group relative flex items-center gap-1.5 px-2 py-1.5 rounded-full font-mono text-[11px] tracking-wider transition-colors duration-200 ${
                     isActive
-                      ? "text-white bg-violet-600/20 border border-violet-500/40 shadow-[0_0_12px_rgba(139,92,246,0.25)]"
+                      ? "text-white bg-violet-600/20 border border-violet-500/40"
                       : "text-stone-400 hover:text-stone-200 hover:bg-white/[0.04] border border-transparent"
                   }`}
                 >
@@ -83,39 +127,42 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
                   </span>
                   <span>{ch.label}</span>
                   {isActive && (
-                    <span className="w-1 h-1 rounded-full bg-violet-400 shadow-[0_0_6px_#8b5cf6]" />
+                    <span className="w-1 h-1 rounded-full bg-violet-400" />
                   )}
-                </Link>
+                </a>
               );
             })}
           </div>
 
           {/* Right: Actions (Desktop & Tablet) */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-3">
             <SoundToggle />
-            <Link
+            <a
               href="#horizon"
-              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/30 bg-stone-950/50 backdrop-blur-md text-xs font-mono tracking-[0.16em] uppercase text-stone-200 hover:text-white hover:border-violet-400/80 hover:shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all duration-300"
+              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/30 bg-stone-950/50 text-xs font-mono tracking-[0.16em] uppercase text-stone-200 hover:text-white hover:border-violet-400/80 transition-colors duration-300"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500 shadow-[0_0_8px_#8b5cf6]" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500" />
               </span>
               <span>LET&apos;S CONNECT</span>
               <span className="text-violet-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200">
                 ↗
               </span>
-            </Link>
+            </a>
           </div>
 
           {/* Mobile Right Action Cluster: Compact Sound Toggle + Hamburger Button */}
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="sm:hidden">
+          <div className="flex items-center gap-2.5 xl:hidden">
+            <div>
               <SoundToggle isCompact />
             </div>
             <button
+              ref={menuButton}
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-chapters"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-full border border-stone-800 bg-stone-900/60 backdrop-blur-md text-stone-300 hover:text-white hover:border-violet-500/50 transition-colors"
+              className="p-2.5 rounded-full border border-stone-800 bg-stone-900/60 text-stone-300 hover:text-white hover:border-violet-500/50 transition-colors"
               aria-label="Toggle navigation menu"
             >
               <div className="w-5 h-4 flex flex-col justify-between">
@@ -142,7 +189,7 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
 
       {/* Fullscreen Mobile Navigation Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#09090b]/95 backdrop-blur-2xl flex flex-col justify-between p-8 pt-28 lg:hidden animate-in fade-in duration-300">
+        <nav id="mobile-chapters" aria-label="Chapter navigation" className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-[#09090b] flex flex-col gap-8 p-6 xl:hidden">
           <div className="space-y-6">
             <span className="font-mono text-xs tracking-widest uppercase text-violet-400 block mb-4">
               {"// CHAPTER NAVIGATION"}
@@ -151,9 +198,10 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
               {CHAPTERS.map((ch) => {
                 const isActive = activeChapter === ch.id;
                 return (
-                  <Link
+                  <a
                     key={ch.id}
                     href={`#${ch.id}`}
+                    aria-current={isActive ? "location" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-baseline justify-between py-2 border-b border-stone-800/60 group transition-colors ${
                       isActive ? "text-violet-300 border-violet-500/40" : "text-stone-300 hover:text-white"
@@ -165,7 +213,7 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
                     <span className="font-mono text-xs text-stone-500 group-hover:text-violet-400">
                       {ch.number}
                     </span>
-                  </Link>
+                  </a>
                 );
               })}
             </div>
@@ -180,13 +228,13 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
               <SoundToggle />
             </div>
 
-            <Link
+            <a
               href="#horizon"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-3 rounded-full bg-violet-600 text-white font-mono text-xs tracking-widest uppercase font-semibold shadow-[0_0_20px_rgba(139,92,246,0.4)]"
+              className="w-full text-center py-3 rounded-full bg-violet-600 text-white font-mono text-xs tracking-widest uppercase font-semibold"
             >
               LET&apos;S CONNECT ↗
-            </Link>
+            </a>
             <div className="flex justify-between font-mono text-[11px] text-stone-500">
               <a href={PROFILE.github} target="_blank" rel="noreferrer" className="hover:text-white">
                 GITHUB
@@ -199,7 +247,7 @@ export default function Navbar({ activeChapter = "hero" }: NavbarProps) {
               </a>
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </>
   );

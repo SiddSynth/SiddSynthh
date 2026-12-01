@@ -5,7 +5,7 @@ import path from "path";
 const auditResults = {
   timestamp: new Date().toISOString(),
   browser: "Google Chrome / Edge (Chromium)",
-  url: "http://localhost:3000",
+  url: process.env.PORTFOLIO_URL ?? "http://localhost:3000",
   errors: [],
   warnings: [],
   testSuites: [],
@@ -67,7 +67,7 @@ async function runAudit() {
     // 1. Initial Page Load & Metadata
     // ==========================================
     console.log("--- 1. Testing Page Load & SEO Metadata ---");
-    const response = await page.goto("http://localhost:3000", {
+    const response = await page.goto(auditResults.url, {
       waitUntil: "networkidle",
       timeout: 30000,
     });
@@ -138,7 +138,7 @@ async function runAudit() {
     // ==========================================
     console.log("\n--- 3. Testing Scroll Scrubbing & Chapter 02 Reveal ---");
     // Scroll down to scrub the video into Chapter 02
-    await page.evaluate(() => window.scrollBy({ top: 1800, behavior: "instant" }));
+    await page.evaluate(() => window.scrollBy({ top: Math.round(window.innerHeight * 0.94), behavior: "instant" }));
     await page.waitForTimeout(1000);
 
     const discoveryHeading = await page.locator("text=Hi, I'm").first().isVisible();
@@ -213,7 +213,7 @@ async function runAudit() {
     const ragTab = page.locator("button:has-text('Agentic RAG')").first();
     await ragTab.click();
     await page.waitForTimeout(600);
-    const ragReasoningHeader = await page.locator("text=MULTI-AGENT FINANCIAL REASONING GRAPH").isVisible();
+    const ragReasoningHeader = await page.locator("text=SIMULATED FINANCIAL REASONING").isVisible();
     recordTest("5. Work Chapter Simulators", "Project switcher switches to Agentic RAG Graph", ragReasoningHeader);
 
     const runAgentStepBtn = page.locator("text=Run Agent Step ↺");
@@ -277,7 +277,7 @@ async function runAudit() {
     }
 
     // Switch to Agent Swarms Lab
-    const swarmsCard = page.locator("div:has-text('Local Agent Swarms')").first();
+    const swarmsCard = page.getByRole("button", { name: /Local Agent.*Swarms/ }).first();
     await swarmsCard.click();
     await page.waitForTimeout(500);
 
@@ -371,6 +371,7 @@ async function runAudit() {
     console.log(`🏁 AUDIT COMPLETE: ${passedTests} / ${totalTests} TESTS PASSED`);
     console.log(`❌ Page/Console Errors: ${auditResults.errors.length}`);
     console.log("==========================================");
+    if (passedTests !== totalTests || auditResults.errors.length > 0) process.exitCode = 1;
   }
 }
 

@@ -74,15 +74,6 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} h-full antialiased dark`}
     >
-      <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/images/hero-poster.webp"
-          type="image/webp"
-          fetchPriority="high"
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-[#09090b] text-[#f4f4f6] selection:bg-violet-600/30 selection:text-violet-200">
         {children}
       </body>

@@ -1,98 +1,90 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+
+const frameInterval = 1000 / 30;
 
 export default function AmbientBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const hero = document.getElementById("hero");
+    const context = canvas?.getContext("2d");
+    if (!canvas || !hero || !context) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const media = window.matchMedia("(min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const particles = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      radius: Math.random() * 1.15 + 0.5,
+      vx: (Math.random() - 0.5) * 12,
+      vy: -(Math.random() * 16 + 5),
+      alpha: Math.random() * 0.45 + 0.1,
+    }));
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    // Particle definition
-    interface Particle {
-      x: number;
-      y: number;
-      radius: number;
-      vx: number;
-      vy: number;
-      alpha: number;
-      baseAlpha: number;
-    }
-
-    const particles: Particle[] = [];
-    const count = Math.min(30, Math.floor(window.innerWidth / 40));
-
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 1.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.2,
-        vy: -Math.random() * 0.3 - 0.1, // gently float upward like cosmic dust
-        alpha: Math.random() * 0.5 + 0.1,
-        baseAlpha: Math.random() * 0.5 + 0.1,
-      });
-    }
+    let width = 1;
+    let height = 1;
+    let fadeDistance = 1;
+    let strength = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let previous = 0;
 
     const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Scroll progress based decrescendo
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollRatio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-
-      // As we scroll deeper (Chapters 03 to 07), particle opacity gradually attenuates
-      const scrollFactor = Math.max(0.08, 1 - scrollRatio * 1.2);
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Wrap around edges
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(180, 160, 255, ${p.baseAlpha * scrollFactor})`;
-        ctx.fill();
+      const now = performance.now();
+      const elapsed = Math.min(0.1, (now - previous) / 1000);
+      previous = now;
+      context.clearRect(0, 0, width, height);
+      context.fillStyle = "#b4a0ff";
+      for (const particle of particles) {
+        particle.x = (particle.x + particle.vx * elapsed / width + 1) % 1;
+        particle.y = (particle.y + particle.vy * elapsed / height + 1) % 1;
+        context.globalAlpha = particle.alpha * strength;
+        context.beginPath();
+        context.arc(particle.x * width, particle.y * height, particle.radius, 0, Math.PI * 2);
+        context.fill();
       }
-
-      animationFrameId = requestAnimationFrame(render);
+      timer = setTimeout(render, frameInterval);
     };
 
-    render();
+    const update = () => {
+      strength = Math.max(0, 1 - window.scrollY / fadeDistance);
+      if (media.matches && !document.hidden && strength > 0) {
+        if (timer === undefined) {
+          previous = performance.now();
+          render();
+        }
+      } else if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+        context.clearRect(0, 0, width, height);
+      }
+    };
+
+    const measure = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      fadeDistance = Math.max(1, hero.offsetHeight - height * 0.6);
+      update();
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(hero);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("visibilitychange", update);
+    media.addEventListener("change", update);
+    measure();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", update);
+      document.removeEventListener("visibilitychange", update);
+      media.removeEventListener("change", update);
+      clearTimeout(timer);
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-10 opacity-70"
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={canvasRef} className="fixed inset-0 z-10 size-full pointer-events-none opacity-60" aria-hidden="true" />;
 }

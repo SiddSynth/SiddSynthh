@@ -3,95 +3,43 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROFILE, CHAPTERS } from "@/data/portfolioData";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export default function NextHorizonChapter() {
   const [copied, setCopied] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const bgRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!sectionRef.current) return;
+  const resetCopied = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(resetCopied.current), []);
 
-    const ctx = gsap.context(() => {
-      // Smooth Fade-In Transition (Stays visible at the bottom)
-      if (contentRef.current) {
-        gsap.fromTo(
-          contentRef.current,
-          { opacity: 0, y: 35 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 80%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      }
-
-      // Parallax subtle drift on background
-      if (bgRef.current) {
-        gsap.to(bgRef.current, {
-          y: 70,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const copyEmail = () => {
-    navigator.clipboard.writeText(PROFILE.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      clearTimeout(resetCopied.current);
+      resetCopied.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
     <section
-      ref={sectionRef}
       id="horizon"
-      className="relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 pt-32 pb-16 flex flex-col justify-between overflow-hidden"
+      className="scenic-chapter relative z-20 min-h-screen bg-[#09090b] text-[#f4f4f6] px-6 sm:px-10 lg:px-16 pt-32 pb-16 flex flex-col justify-between overflow-hidden"
     >
       {/* CONTINUOUS ENVIRONMENTAL BACKGROUND: Chapter 07 Summit Celestial Horizon */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
-      >
+      <div className="scenic-background absolute inset-0 pointer-events-none z-0" aria-hidden="true">
         <Image
           src="/images/horizon-bg.webp"
-          alt="Summit Celestial Horizon"
+          alt=""
           fill
           sizes="100vw"
-          className="object-cover object-bottom opacity-55 mix-blend-screen scale-105 transform-gpu animate-ambient-drift"
+          className="object-cover object-bottom opacity-55 scenic-parallax"
         />
-        {/* Seamless Atmospheric Mist Top Blend */}
-        <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-[#09090b] via-[#09090b]/70 to-transparent" />
-        {/* Soft Radial Vignette */}
-        <div className="absolute inset-0 bg-radial from-transparent via-[#09090b]/30 to-[#09090b]/80" />
       </div>
 
-      {/* Ambient Atmospheric Violet Depth */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-violet-900/20 rounded-full blur-[120px] pointer-events-none" />
 
-      <div ref={contentRef} className="max-w-6xl mx-auto w-full relative z-10 my-auto py-12 transition-opacity">
+      <div className="max-w-6xl mx-auto w-full relative z-10 my-auto py-12 transition-opacity">
         {/* Eyebrow */}
         <div className="flex items-center gap-3 mb-8">
           <span className="w-8 h-[1px] bg-violet-400" />
@@ -133,14 +81,14 @@ export default function NextHorizonChapter() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="px-6 py-3 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-mono text-xs uppercase tracking-widest font-semibold transition-all shadow-[0_0_20px_rgba(139,92,246,0.4)]"
+                className="px-6 py-3 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-mono text-xs uppercase tracking-widest font-semibold transition-colors"
               >
                 Send Email Directly ↗
               </a>
 
               <button
                 onClick={copyEmail}
-                className="px-5 py-3 rounded-full border border-stone-700 hover:border-violet-400/60 bg-stone-900/60 text-stone-200 hover:text-white font-mono text-xs uppercase tracking-widest transition-all"
+                className="px-5 py-3 rounded-full border border-stone-700 hover:border-violet-400/60 bg-stone-900/60 text-stone-200 hover:text-white font-mono text-xs uppercase tracking-widest transition-colors"
               >
                 {copied ? "✓ Copied to Clipboard" : "Copy Address"}
               </button>
@@ -153,7 +101,7 @@ export default function NextHorizonChapter() {
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-all flex items-center justify-between group"
+              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-colors flex items-center justify-between group"
             >
               <div>
                 <span className="font-mono text-[10px] text-stone-500 uppercase tracking-widest block mb-1">
@@ -163,7 +111,7 @@ export default function NextHorizonChapter() {
                   LinkedIn Profile
                 </span>
               </div>
-              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all text-lg">
+              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-[color,translate] text-lg">
                 ↗
               </span>
             </a>
@@ -172,7 +120,7 @@ export default function NextHorizonChapter() {
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-all flex items-center justify-between group"
+              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-colors flex items-center justify-between group"
             >
               <div>
                 <span className="font-mono text-[10px] text-stone-500 uppercase tracking-widest block mb-1">
@@ -182,7 +130,7 @@ export default function NextHorizonChapter() {
                   GitHub Profile
                 </span>
               </div>
-              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all text-lg">
+              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-[color,translate] text-lg">
                 ↗
               </span>
             </a>
@@ -191,7 +139,7 @@ export default function NextHorizonChapter() {
               href={PROFILE.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-all flex items-center justify-between group"
+              className="p-6 rounded-2xl border border-stone-800/80 bg-stone-950/40 hover:border-violet-500/40 hover:bg-stone-900/40 transition-colors flex items-center justify-between group"
             >
               <div>
                 <span className="font-mono text-[10px] text-stone-500 uppercase tracking-widest block mb-1">
@@ -201,7 +149,7 @@ export default function NextHorizonChapter() {
                   Verified Resume (PDF)
                 </span>
               </div>
-              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all text-lg">
+              <span className="text-stone-500 group-hover:text-violet-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-[color,translate] text-lg">
                 ↗
               </span>
             </a>
