@@ -49,7 +49,7 @@ export default function AmbientBackground() {
 
     const update = () => {
       strength = Math.max(0, 1 - window.scrollY / fadeDistance);
-      if (media.matches && !document.hidden && strength > 0) {
+      if (media.matches && !document.hidden && strength > 0 && !hero.hasAttribute("data-scrubbing")) {
         if (timer === undefined) {
           previous = performance.now();
           render();
@@ -72,6 +72,7 @@ export default function AmbientBackground() {
     observer.observe(hero);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", update, { passive: true });
+    hero.addEventListener("hero-scrub-change", update);
     document.addEventListener("visibilitychange", update);
     media.addEventListener("change", update);
     measure();
@@ -80,6 +81,7 @@ export default function AmbientBackground() {
       observer.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", update);
+      hero.removeEventListener("hero-scrub-change", update);
       document.removeEventListener("visibilitychange", update);
       media.removeEventListener("change", update);
       clearTimeout(timer);

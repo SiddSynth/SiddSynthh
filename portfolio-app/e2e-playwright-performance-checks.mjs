@@ -37,7 +37,7 @@ const chapter = (page, id) => page.locator(`nav a[href="#${id}"]:visible`).first
 const resumeLink = (page) => page.getByRole("link", { name: "View Resume" }).first();
 
 try {
-  await check("Desktop native wheel, video seeks, and sticky boundary", desktop, async (page) => {
+  await check("Desktop native wheel, frame scrubbing, and pinned boundary", desktop, async (page) => {
     const mediaRequests = [];
     await page.addInitScript(() => {
       const clear = CanvasRenderingContext2D.prototype.clearRect;
@@ -62,41 +62,30 @@ try {
     const response = await page.request.get(await resumeLink(page).getAttribute("href").then(href => new URL(href, url).href));
     assert.equal(response.status(), 200);
     assert.match(response.headers()["content-type"], /application\/pdf/);
+    const travel = await page.evaluate(() => document.getElementById("hero").offsetHeight -
+      document.querySelector(".hero-scene").offsetHeight);
+    const frame = () => page.locator(".hero-sequence").getAttribute("data-frame").then(Number);
     await page.mouse.move(1000, 600);
-    await page.mouse.wheel(0, 850);
-    await settle(page, () => {
-      const v = document.querySelector("video");
-      return v?.hasAttribute("data-ready") && !v.seeking && v.currentTime > 3;
-    });
-    const forward = await page.locator("video").evaluate(v => v.currentTime);
+    await page.mouse.wheel(0, travel * 0.88);
+    await settle(page, () => Number(document.querySelector(".hero-sequence").dataset.frame) >= 122);
+    const forward = await frame();
     assert.ok(await page.locator(".hero-discovery").evaluate(el => Number(getComputedStyle(el).opacity) > 0.95));
     await capture(page, "after-discovery");
-    await page.mouse.wheel(0, -660);
-    await settle(page, current => {
-      const v = document.querySelector("video");
-      return !v.seeking && v.currentTime < current - 1;
-    }, forward);
+    await page.mouse.wheel(0, -travel * 0.33);
+    await settle(page, current => Number(document.querySelector(".hero-sequence").dataset.frame) < current - 25, forward);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await settle(page, () => document.querySelector("video").currentTime < 0.08);
-    const boundary = await page.evaluate(() => {
-      const journey = document.querySelector(".hero-journey");
-      const scene = document.querySelector(".hero-scene");
-      const end = journey.offsetHeight - scene.offsetHeight;
-      scrollTo(0, end - 1);
-      const before = scene.getBoundingClientRect().top;
-      scrollTo(0, end + 1);
-      const after = scene.getBoundingClientRect().top;
-      return { before, after };
-    });
-    assert.equal(boundary.before, 0);
-    assert.ok(Math.abs(boundary.after + 1) <= 1, JSON.stringify(boundary));
+    await settle(page, () => document.querySelector(".hero-sequence").dataset.frame === "0");
+    await page.evaluate(end => scrollTo(0, end - 10), travel);
+    await settle(page, () => Math.abs(document.querySelector(".hero-scene").getBoundingClientRect().top) <= 1);
+    await page.evaluate(end => scrollTo(0, end + 10), travel);
+    await settle(page, () => Math.abs(document.querySelector(".hero-scene").getBoundingClientRect().top + 10) <= 2);
     await page.mouse.wheel(0, 4000);
     await settle(page, () => scrollY > 4000);
     await page.waitForTimeout(100);
     const offscreenDraws = await draws();
     await page.waitForTimeout(120);
     assert.equal(await draws(), offscreenDraws);
-    await page.mouse.wheel(0, -6000);
+    await page.mouse.wheel(0, -8000);
     await settle(page, () => scrollY === 0 && !document.querySelector(".hero-intro").inert);
 
     // Small, decaying wheel deltas approximate a touchpad gesture on Chromium.
@@ -105,12 +94,12 @@ try {
       await page.mouse.wheel(0, delta);
       await page.waitForTimeout(25);
     }
-    await settle(page, () => scrollY > 500 && document.querySelector("video").currentTime > 2);
+    await settle(page, () => scrollY > 500 && Number(document.querySelector(".hero-sequence").dataset.frame) > 25);
     for (const delta of [60, 110, 180, 205, 190, 125, 74, 48, 22]) {
       await page.mouse.wheel(0, -delta);
       await page.waitForTimeout(25);
     }
-    await settle(page, () => scrollY < 250 && document.querySelector("video").currentTime < 1.3);
+    await settle(page, () => scrollY < 250 && Number(document.querySelector(".hero-sequence").dataset.frame) < 15);
   });
 
   await check("Keyboard chapter links, deep link, and Back", desktop, async (page) => {
@@ -120,8 +109,10 @@ try {
     const intro = page.locator('nav a[href="#hero"]:visible').first();
     await intro.focus();
     await page.keyboard.press("Enter");
-    await settle(page, () => location.hash === "#hero" && scrollY === 0);
+    await settle(page, () => location.hash === "#hero" && scrollY === 0 &&
+      document.querySelector(".hero-sequence").dataset.frame === "0");
     const explore = page.getByRole("link", { name: "Explore My Work" });
+    await explore.waitFor();
     await explore.focus();
     await page.keyboard.press("Enter");
     await settle(page, () => location.hash === "#work" && document.querySelector('#work').getBoundingClientRect().top < 100);
@@ -136,15 +127,19 @@ try {
       await link.click();
       await settle(page, chapterId => {
         const target = document.getElementById(chapterId);
-        return location.hash === "#" + chapterId && Math.abs(target.getBoundingClientRect().top - 72) <= 2 &&
+        return location.hash === "#" + chapterId && Math.abs(target.getBoundingClientRect().top - (chapterId === "discovery" ? 0 : 72)) <= 2 &&
           document.querySelector(`nav a[aria-current][href="#${chapterId}"]`);
       }, id);
     }
   });
 
-  await check("Mobile tap, swipe, chapter menu, and no hero media", devices["Pixel 7"], async (page, context) => {
+  await check("Mobile touch scrubbing with compact frames and chapter navigation", devices["Pixel 7"], async (page, context) => {
     const requested = [];
-    page.on("request", request => { if (/\.(mp3|mp4)(\?|$)/.test(request.url())) requested.push(request.url()); });
+    const sequenceRequests = [];
+    page.on("request", request => {
+      if (/\.(mp3|mp4)(\?|$)/.test(request.url())) requested.push(request.url());
+      if (request.url().includes("/hero-frames/")) sequenceRequests.push(request.url());
+    });
     await page.goto(url);
     await noOverflow(page);
     assert.equal(await page.locator(".decorative-cursor").evaluate(el => getComputedStyle(el).display), "none");
@@ -156,7 +151,7 @@ try {
     await touch("touchStart", 690);
     for (const y of [660, 620, 550, 475, 390, 310, 250]) await touch("touchMove", y);
     await touch("touchEnd");
-    await settle(page, () => scrollY > 180);
+    await settle(page, () => scrollY > 180 && Number(document.querySelector(".hero-sequence").dataset.frame) > 7);
     const menu = page.getByRole("button", { name: "Toggle navigation menu" });
     // Wait for touch inertia to end before tapping another control.
     await page.evaluate(() => new Promise(resolve => {
@@ -177,18 +172,20 @@ try {
     await settle(page, () => location.hash === "#discovery");
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
     const discovery = page.locator(".hero-discovery");
-    assert.equal(await discovery.evaluate(el => Number(getComputedStyle(el).opacity)), 1);
+    await settle(page, () => getComputedStyle(document.querySelector(".hero-discovery")).opacity === "1");
+    assert.ok(await discovery.isVisible());
     await menu.tap();
     await page.keyboard.press("Escape");
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
     assert.deepEqual(requested, []);
+    assert.ok(sequenceRequests.length > 1 && sequenceRequests.every(url => url.includes("/hero-frames/compact/")));
   });
 
   await check("Reduced motion and 320px reflow", { viewport: { width: 320, height: 640 }, reducedMotion: "reduce" }, async (page) => {
     await page.goto(url + "/#discovery");
     await noOverflow(page);
     assert.equal(await page.locator(".hero-discovery").evaluate(el => getComputedStyle(el).opacity), "1");
-    assert.equal(await page.locator("video").getAttribute("src"), null);
+    assert.equal(await page.locator(".hero-sequence").getAttribute("data-frame"), null);
     assert.equal(await page.locator(".hero-scene").evaluate(el => getComputedStyle(el).position), "static");
     await page.goto(url + "/#work");
     for (const project of ["QueryMate", "Agentic RAG", "AI Sentinel", "Podcast OS"]) {
@@ -200,12 +197,12 @@ try {
   await check("Desktop motion preference change", { ...desktop, reducedMotion: "reduce" }, async (page) => {
     await page.goto(url + "/#discovery");
     assert.equal(await page.locator(".hero-discovery").evaluate(el => getComputedStyle(el).opacity), "1");
-    assert.equal(await page.locator("video").getAttribute("src"), null);
+    assert.equal(await page.locator(".hero-sequence").getAttribute("data-frame"), null);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await chapter(page, "discovery").click();
-    await settle(page, () => getComputedStyle(document.querySelector(".hero-scene")).position === "sticky");
+    await settle(page, () => document.querySelector(".hero-scene").parentElement.classList.contains("pin-spacer"));
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await settle(page, () => !document.querySelector("video").hasAttribute("src"));
+    await settle(page, () => !document.querySelector(".hero-sequence").hasAttribute("data-frame"));
   });
   await check("JavaScript-free discovery", { ...desktop, javaScriptEnabled: false }, async (page) => {
     await page.goto(url + "/#discovery");

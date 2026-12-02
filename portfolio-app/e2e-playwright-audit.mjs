@@ -121,15 +121,10 @@ async function runAudit() {
     const heroHeadline = await page.locator("text=Turning ideas").isVisible();
     recordTest("2. Chapter 01 Hero", "Hero Headline 'Turning ideas' is visible", heroHeadline);
 
-    const videoLocator = page.locator("#hero video");
-    const videoExists = await videoLocator.count() > 0;
-    recordTest("2. Chapter 01 Hero", "Background Video element mounted", videoExists);
-
-    if (videoExists) {
-      const isMuted = await videoLocator.evaluate((v) => v.muted);
-      const playsInline = await videoLocator.evaluate((v) => v.playsInline);
-      recordTest("2. Chapter 01 Hero", "Video is muted & playsInline", isMuted && playsInline);
-    }
+    const canvas = page.locator("#hero canvas[data-frame='0']");
+    await canvas.waitFor();
+    recordTest("2. Chapter 01 Hero", "Original starting frame rendered", await canvas.isVisible());
+    recordTest("2. Chapter 01 Hero", "Canvas is decorative for assistive technology", await canvas.getAttribute("aria-hidden") === "true");
 
     await page.screenshot({ path: path.join(screenshotsDir, "01_hero_portal.png") });
 
@@ -137,20 +132,13 @@ async function runAudit() {
     // 3. Scroll & Chapter 02 (The Discovery)
     // ==========================================
     console.log("\n--- 3. Testing Scroll Scrubbing & Chapter 02 Reveal ---");
-    // Scroll down to scrub the video into Chapter 02
-    await page.evaluate(() => window.scrollBy({ top: Math.round(window.innerHeight * 0.94), behavior: "instant" }));
-    await page.waitForTimeout(1000);
-
+    await page.evaluate(() => document.getElementById("discovery").scrollIntoView());
+    await page.waitForFunction(() => Number(document.querySelector(".hero-sequence").dataset.frame) >= 122);
     const discoveryHeading = await page.locator("text=Hi, I'm").first().isVisible();
     recordTest("3. Chapter 02 Discovery", "Chapter 02 'Hi, I'm Siddharth' is revealed on scroll", discoveryHeading);
 
-    const videoCurrentTime = await videoLocator.evaluate((v) => v.currentTime);
-    recordTest(
-      "3. Chapter 02 Discovery",
-      "Video playhead scrubbed forward accurately",
-      videoCurrentTime > 0.5,
-      `currentTime: ${videoCurrentTime.toFixed(2)}s`
-    );
+    const currentFrame = Number(await page.locator(".hero-sequence").getAttribute("data-frame"));
+    recordTest("3. Chapter 02 Discovery", "Canvas scrubbed forward to the mountain sequence", currentFrame >= 122, `Frame: ${currentFrame}`);
 
     await page.screenshot({ path: path.join(screenshotsDir, "02_discovery_mountains.png") });
 

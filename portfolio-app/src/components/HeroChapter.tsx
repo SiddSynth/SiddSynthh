@@ -1,147 +1,172 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROFILE } from "@/data/portfolioData";
+import { createHeroFrameSequence, lastHeroFrame } from "./heroFrameSequence";
 
-const cinematicViewport = "(min-width: 64rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
-const frameRate = 24;
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const cinematicMotion = "(prefers-reduced-motion: no-preference)";
+const scrubSeconds = 0.32;
+const frameAt = (progress: number) => Math.round(progress * lastHeroFrame);
+const introEase = gsap.parseEase("power2.inOut");
+const discoveryEase = gsap.parseEase("power2.out");
 
 export default function HeroChapter() {
   const journeyRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const discoveryRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const landscapeRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const journey = journeyRef.current!;
     const scene = sceneRef.current!;
     const intro = introRef.current!;
     const discovery = discoveryRef.current!;
-    const video = videoRef.current!;
-    const landscape = landscapeRef.current!;
-    const media = window.matchMedia(cinematicViewport);
+    const canvas = canvasRef.current!;
+    const motion = window.matchMedia(cinematicMotion);
+    gsap.registerPlugin(ScrollTrigger);
     let stop = () => {};
 
     const configure = () => {
       stop();
-      if (!media.matches) return;
+      delete journey.dataset.heroFallback;
+      if (!motion.matches) return;
 
-      let travel = 1;
-      let journeyEnd = 1;
-      let progress = -1;
-      let targetFrame = 0;
-      let requestedFrame = 0;
-      let frame = 0;
-      let lastSeek = -Infinity;
-      let seekTimer: ReturnType<typeof setTimeout> | undefined;
+      let scrubbing = false;
+      let leadFrame = 0;
+      let direction = 1;
+      let intersects = false;
+      let introAmount = -1;
+      let discoveryAmount = -1;
 
-      const seek = () => {
-        if (document.hidden || window.scrollY >= journeyEnd || !Number.isFinite(video.duration)) return;
-        targetFrame = Math.round(clamp((progress - 0.035) / 0.72) * (Math.ceil(video.duration * frameRate) - 1));
-        if (video.seeking) return;
-        const target = targetFrame;
-        if (target === requestedFrame) return;
-
-        const remaining = 1000 / 30 - (performance.now() - lastSeek);
-        if (remaining > 0) {
-          seekTimer ??= setTimeout(() => {
-            seekTimer = undefined;
-            seek();
-          }, remaining);
-          return;
-        }
-
-        clearTimeout(seekTimer);
-        seekTimer = undefined;
-        lastSeek = performance.now();
-        requestedFrame = target;
-        // Seek just inside the frame to avoid timestamp rounding at its boundary.
-        video.currentTime = (target + 0.05) / frameRate;
+      const setScrubbing = (active: boolean) => {
+        if (scrubbing === active) return;
+        scrubbing = active;
+        journey.toggleAttribute("data-scrubbing", active);
+        journey.dispatchEvent(new Event("hero-scrub-change"));
       };
 
-      const presentFrame = () => {
-        const settledFrame = requestedFrame;
-        seek();
-        if (Math.abs(settledFrame - targetFrame) <= 4) video.dataset.ready = "";
-      };
-
-      const hideFilm = () => delete video.dataset.ready;
-      const draw = () => {
-        frame = 0;
-        const next = clamp(window.scrollY / travel);
-        if (progress === next) {
-          seek();
-          return;
+      // The master timeline asks for a frame. The text follows that frame
+      // once it is painted, even when the network is behind the scroll position.
+      const applyChoreography = (frame: number) => {
+        const progress = frame / lastHeroFrame;
+        const introFade = introEase(gsap.utils.clamp(0, 1, (progress - 0.15) / 0.20));
+        const discoveryFade = discoveryEase(gsap.utils.clamp(0, 1, (progress - 0.65) / 0.20));
+        if (introFade !== introAmount) {
+          introAmount = introFade;
+          intro.style.opacity = String(1 - introFade);
+          intro.style.transform = `translateY(${-16 * introFade}px)`;
+          intro.inert = introFade >= 0.5;
         }
-        progress = next;
-        const mix = clamp((progress - 0.36) / 0.22);
-        const eased = mix * mix * (3 - 2 * mix);
-        intro.style.opacity = String(1 - eased);
-        intro.style.transform = `translateY(${-16 * eased}px)`;
-        intro.inert = mix >= 0.5;
-        discovery.inert = mix < 0.5;
-        discovery.style.opacity = String(eased);
-        discovery.style.transform = `translateY(${16 * (1 - eased)}px)`;
-        landscape.style.opacity = String(eased);
-
-        if (progress > 0.015 && window.scrollY < journeyEnd && !video.hasAttribute("src")) {
-          video.src = "/videos/hero-transition.mp4";
-        }
-        seek();
-      };
-
-      const queue = () => {
-        if (!frame && !document.hidden && (progress < 1 || window.scrollY < travel || (window.scrollY < journeyEnd && video.currentTime === 0))) {
-          frame = requestAnimationFrame(draw);
+        if (discoveryFade !== discoveryAmount) {
+          discoveryAmount = discoveryFade;
+          discovery.style.visibility = discoveryFade ? "visible" : "hidden";
+          discovery.style.opacity = String(discoveryFade);
+          discovery.style.transform = `translateY(${16 * (1 - discoveryFade)}px)`;
+          discovery.inert = discoveryFade < 0.5;
         }
       };
-      const resize = () => {
-        journeyEnd = journey.offsetHeight;
-        travel = Math.max(1, journeyEnd - scene.offsetHeight);
-        cancelAnimationFrame(frame);
-        draw();
+
+      const showFallback = () => {
+        const wasInHero = intersects && window.scrollY > 0;
+        const showDiscovery = leadFrame >= lastHeroFrame * 0.65;
+        stop();
+        journey.dataset.heroFallback = "";
+        if (wasInHero && showDiscovery) document.getElementById("discovery")?.scrollIntoView();
       };
 
-      const observer = new ResizeObserver(resize);
-      observer.observe(journey);
-      observer.observe(scene);
-      window.addEventListener("scroll", queue, { passive: true });
-      document.addEventListener("visibilitychange", queue);
-      video.addEventListener("loadedmetadata", seek);
-      video.addEventListener("loadeddata", presentFrame);
-      video.addEventListener("seeked", presentFrame);
-      video.addEventListener("error", hideFilm);
-      resize();
+      const compact = window.matchMedia("(pointer: coarse), (max-width: 60rem)").matches;
+      const sequence = createHeroFrameSequence(canvas, compact, applyChoreography, showFallback);
+      if (!sequence) {
+        showFallback();
+        return;
+      }
+
+      const playhead = { frame: 0 };
+      const updateFrame = () => sequence.request(Math.round(playhead.frame), leadFrame, direction);
+
+      applyChoreography(0);
+      const context = gsap.context(() => {
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: journey,
+            pin: scene,
+            pinSpacing: false,
+            start: "top top",
+            end: () => `+=${Math.max(1, journey.offsetHeight - scene.offsetHeight)}`,
+            scrub: scrubSeconds,
+            onUpdate(trigger) {
+              const nextFrame = frameAt(trigger.progress);
+              if (nextFrame !== leadFrame) setScrubbing(nextFrame > 0 && nextFrame < lastHeroFrame);
+              leadFrame = nextFrame;
+              direction = trigger.direction;
+              updateFrame();
+            },
+            onScrubComplete: () => setScrubbing(false),
+            onToggle(trigger) {
+              if (!trigger.isActive) setScrubbing(false);
+            },
+          },
+        });
+        timeline.fromTo(playhead, { frame: 0 }, {
+          frame: lastHeroFrame,
+          duration: 1,
+          ease: "none",
+          onUpdate: updateFrame,
+        });
+      }, journey);
+
+      let journeyWidth = journey.clientWidth;
+      let journeyHeight = journey.clientHeight;
+      const sizeObserver = new ResizeObserver(entries => {
+        const changedJourney = entries.some(({ target }) => target === journey) &&
+          (journeyWidth !== journey.clientWidth || journeyHeight !== journey.clientHeight);
+        if (changedJourney) {
+          journeyWidth = journey.clientWidth;
+          journeyHeight = journey.clientHeight;
+          // A pinned scene keeps its measured dimensions until ScrollTrigger refreshes.
+          ScrollTrigger.refresh();
+        }
+        sequence.resize(scene.clientWidth, scene.clientHeight);
+      });
+      sequence.resize(scene.clientWidth, scene.clientHeight);
+      sizeObserver.observe(journey);
+      sizeObserver.observe(scene);
+
+      const syncVisibility = () => {
+        const active = intersects && !document.hidden;
+        sequence.setActive(active);
+        if (!active) setScrubbing(false);
+      };
+      const visibilityObserver = new IntersectionObserver(([entry]) => {
+        intersects = entry.isIntersecting;
+        syncVisibility();
+      }, { rootMargin: "150px 0px" });
+      visibilityObserver.observe(journey);
+      document.addEventListener("visibilitychange", syncVisibility);
 
       stop = () => {
-        observer.disconnect();
-        window.removeEventListener("scroll", queue);
-        document.removeEventListener("visibilitychange", queue);
-        video.removeEventListener("loadedmetadata", seek);
-        video.removeEventListener("loadeddata", presentFrame);
-        video.removeEventListener("seeked", presentFrame);
-        video.removeEventListener("error", hideFilm);
-        cancelAnimationFrame(frame);
-        clearTimeout(seekTimer);
-        if (video.hasAttribute("src")) {
-          video.removeAttribute("src");
-          video.load();
-        }
-        delete video.dataset.ready;
+        visibilityObserver.disconnect();
+        sizeObserver.disconnect();
+        document.removeEventListener("visibilitychange", syncVisibility);
+        sequence.dispose();
+        context.revert();
+        setScrubbing(false);
         intro.inert = discovery.inert = false;
-        for (const element of [intro, discovery, landscape]) element.removeAttribute("style");
+        intro.removeAttribute("style");
+        discovery.removeAttribute("style");
+        stop = () => {};
       };
     };
 
     configure();
-    media.addEventListener("change", configure);
+    motion.addEventListener("change", configure);
     return () => {
       stop();
-      media.removeEventListener("change", configure);
+      motion.removeEventListener("change", configure);
     };
   }, []);
 
@@ -151,10 +176,10 @@ export default function HeroChapter() {
         <div className="hero-portal" aria-hidden="true">
           <Image src="/images/hero-poster.webp" alt="" fill sizes="(max-aspect-ratio: 16/9) 178svh, 100vw" preload className="object-cover object-[58%_center] lg:object-center" />
         </div>
-        <div ref={landscapeRef} className="hero-landscape" aria-hidden="true">
+        <div className="hero-landscape" aria-hidden="true">
           <Image src="/images/mountain-final.webp" alt="" fill sizes="(max-aspect-ratio: 16/9) 135svh, 100vw" className="object-cover" />
         </div>
-        <video ref={videoRef} muted playsInline preload="auto" disablePictureInPicture disableRemotePlayback aria-hidden="true" className="hero-film" />
+        <canvas ref={canvasRef} aria-hidden="true" className="hero-sequence" />
         <div ref={introRef} className="hero-panel hero-intro">
           <div className="hero-type">
             <p className="hero-chapter-label">01 / 07 — The Infinite Horizon</p>
